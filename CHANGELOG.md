@@ -2,6 +2,15 @@
 
 Mỗi nền tảng có số phiên bản riêng. Chọn bộ cài theo hệ điều hành. Xem [hướng dẫn nâng cấp và kiểm tra SHA-256](README.md#cài-đặt-và-nâng-cấp) trước khi mở tệp.
 
+## Windows 1.1.2 và macOS 1.1.1 · 28/12/2026
+
+KeyLens được công bố theo [GNU GPL phiên bản 3](LICENSE) (`GPL-3.0-only`), **© 2026 Lekimphi**. Mỗi bộ cài có toàn văn giấy phép và [thông báo bản quyền](NOTICE). Mã nguồn theo đúng thẻ phát hành gồm các tập lệnh dựng và đóng gói.
+
+| Nền tảng | Bộ cài và mã kiểm tra | Mã nguồn ZIP | Đọc giấy phép trong ứng dụng |
+| --- | --- | --- | --- |
+| Windows x64 | [1.1.2](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.2) | [windows-v1.1.2](https://github.com/lekkmphi/KeyLens/archive/refs/tags/windows-v1.1.2.zip) | Cài đặt → Giấy phép · GPLv3 |
+| macOS Universal | [1.1.1](https://github.com/lekkmphi/KeyLens/releases/tag/v1.1.1) | [v1.1.1](https://github.com/lekkmphi/KeyLens/archive/refs/tags/v1.1.1.zip) | Thanh menu → KeyLens → Giấy phép… |
+
 ## Windows 1.1.1 · 28/12/2026
 
 [Tải bộ cài x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe) · [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe.sha256) · [Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.1) · [Kiểm thử Windows](https://github.com/lekkmphi/KeyLens/actions/runs/52274232658)

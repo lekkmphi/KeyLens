@@ -12,14 +12,16 @@ Offline keyboard shortcut viewer for macOS and Windows, with Vietnamese and Engl
 
 | Hệ điều hành | Tải trực tiếp | Kiểm tra | Mở bảng |
 | --- | --- | --- | --- |
-| Windows 10 22H2 hoặc 11, x64 | **[KeyLens 1.1.1 · EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe)** | [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe.sha256) | `Ctrl + Alt + Space` |
-| macOS 13 trở lên, Intel và Apple Silicon | **[KeyLens 1.1.0 · PKG](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.0/KeyLens-1.1.0-macOS-universal.pkg)** | [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.0/KeyLens-1.1.0-macOS-universal.pkg.sha256) | Nhấn ⌘ hai lần và giữ lần thứ hai |
+| Windows 10 22H2 hoặc 11, x64 | **[KeyLens 1.1.2 · EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.2/KeyLens-1.1.2-Windows-x64-Setup.exe)** | [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.2/KeyLens-1.1.2-Windows-x64-Setup.exe.sha256) | `Ctrl + Alt + Space` |
+| macOS 13 trở lên, Intel và Apple Silicon | **[KeyLens 1.1.1 · PKG](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.1/KeyLens-1.1.1-macOS-universal.pkg)** | [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.1/KeyLens-1.1.1-macOS-universal.pkg.sha256) | Nhấn ⌘ hai lần và giữ lần thứ hai |
 
 [Cài đặt và nâng cấp](#cài-đặt-và-nâng-cấp) · [Lịch sử thay đổi](CHANGELOG.md) · [Tất cả bản phát hành](https://github.com/lekkmphi/KeyLens/releases) · [Quyền riêng tư](PRIVACY.md)
 
 **Khi nâng cấp**, thoát KeyLens từ thanh menu hoặc khay hệ thống. Nếu có phím tự đặt, hãy [sao lưu thư viện](#phím-tắt-cá-nhân) trước khi cài. KeyLens không tự tải bản cập nhật. Chọn đúng tệp theo hệ điều hành, tránh tải nhầm gói mã nguồn ZIP.
 
 ## Có gì mới
+
+**KeyLens phát hành theo GPL-3.0-only dưới tên Lekimphi.** Đọc giấy phép ngoại tuyến từ **Giấy phép…** ở thanh menu Mac hoặc **Cài đặt → Giấy phép · GPLv3** trên Windows. Tải mã nguồn tương ứng với [macOS 1.1.1](https://github.com/lekkmphi/KeyLens/archive/refs/tags/v1.1.1.zip) hoặc [Windows 1.1.2](https://github.com/lekkmphi/KeyLens/archive/refs/tags/windows-v1.1.2.zip).
 
 **Thả phím để tiếp tục xem, nhấn Esc để đóng.** Đây là mặc định trên cả hai nền tảng, kể cả khi nâng cấp. Bạn có thể đổi trong **Cài đặt → Cài đặt chung → Đóng bảng**.
 
@@ -30,9 +32,9 @@ Offline keyboard shortcut viewer for macOS and Windows, with Vietnamese and Engl
 
 Trên Windows, chọn **Áp dụng và đóng**. Lựa chọn áp dụng từ lần gọi bằng phím tiếp theo. Mở từ thanh menu hoặc khay hệ thống luôn giữ bảng mở. Nếu Esc đang được ứng dụng khác dùng, nhấp ×.
 
-**Windows 1.1.1** chia lệnh thành các nhóm có thể thu gọn. Nhấp vào bánh răng góc dưới bên trái để chọn giao diện hệ thống, sáng hoặc tối, cỡ chữ 13–17, số cột tự động hoặc 1–4 và màu hàng xen kẽ. Màn hình hẹp có thể hiển thị ít cột hơn.
+**Windows 1.1.2** chia lệnh thành các nhóm có thể thu gọn. Nhấp vào bánh răng góc dưới bên trái để chọn giao diện hệ thống, sáng hoặc tối, cỡ chữ 13–17, số cột tự động hoặc 1–4 và màu hàng xen kẽ. Màn hình hẹp có thể hiển thị ít cột hơn.
 
-**macOS 1.1.0** dùng biểu tượng bàn phím và kính lúp mới, đồng bộ với Windows. Tìm hình bàn phím có kính lúp trên thanh menu để vào Cài đặt. Thao tác ⌘ vẫn như trước.
+**macOS 1.1.1** dùng biểu tượng bàn phím và kính lúp mới, đồng bộ với Windows. Tìm hình bàn phím có kính lúp trên thanh menu để vào Cài đặt. Thao tác ⌘ vẫn như trước.
 
 ![KeyLens Windows với 105 phím mặc định Photoshop và 13 phím Windows trong giao diện tối](docs/windows-dark.png)
 
@@ -54,7 +56,7 @@ Tải cả bộ cài và tệp `.sha256` cùng hàng vào một thư mục. Nế
 1. Mở PowerShell tại thư mục tải về và chạy đoạn sau. Chỉ tiếp tục khi kết quả là `True`.
 
    ```powershell
-   $file = 'KeyLens-1.1.1-Windows-x64-Setup.exe'
+   $file = 'KeyLens-1.1.2-Windows-x64-Setup.exe'
    $expected = ((Get-Content "$file.sha256" -Raw) -split '\s+')[0]
    (Get-FileHash $file -Algorithm SHA256).Hash -eq $expected
    ```
@@ -70,7 +72,7 @@ Tải cả bộ cài và tệp `.sha256` cùng hàng vào một thư mục. Nế
 1. Mở Terminal trong thư mục chứa hai tệp vừa tải. Chỉ tiếp tục khi kết quả là `OK`.
 
    ```sh
-   shasum -a 256 -c KeyLens-1.1.0-macOS-universal.pkg.sha256
+   shasum -a 256 -c KeyLens-1.1.1-macOS-universal.pkg.sha256
    ```
 
 2. Mở tệp PKG, cài vào `/Applications` và mở KeyLens từ thư mục Ứng dụng. Chỉ chạy một bản KeyLens tại một thời điểm.
@@ -108,15 +110,15 @@ KeyLens is licensed under GNU GPL version 3 only, without warranty. See [LICENSE
 
 The panel stays open after you release the shortcut. Press **Esc** to close. In **Settings → General → Close panel**, choose release mode to close when you release ⌘ on macOS or Ctrl or Alt on Windows.
 
-**Windows 10 22H2 or 11 x64** — Download the [EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe) and [checksum](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe.sha256). Verify the download with the PowerShell command above. Quit the previous version, run the installer, then launch KeyLens from Start. Press **Ctrl + Alt + Space** over the target app. Search by command or key combination. Hover to check the source. Only **Menu · Double-click** can invoke a command.
+**Windows 10 22H2 or 11 x64** — Download the [EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.2/KeyLens-1.1.2-Windows-x64-Setup.exe) and [checksum](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.2/KeyLens-1.1.2-Windows-x64-Setup.exe.sha256). Verify the download with the PowerShell command above. Quit the previous version, run the installer, then launch KeyLens from Start. Press **Ctrl + Alt + Space** over the target app. Search by command or key combination. Hover to check the source. Only **Menu · Double-click** can invoke a command.
 
-**macOS 13 or later** — Download the [universal PKG](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.0/KeyLens-1.1.0-macOS-universal.pkg) and [checksum](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.0/KeyLens-1.1.0-macOS-universal.pkg.sha256). Verify with the Terminal command above. Quit KeyLens, install the package, then enable Accessibility. Double-tap ⌘ and hold the second press. Both installers are unsigned. The Mac package is not notarized.
+**macOS 13 or later** — Download the [universal PKG](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.1/KeyLens-1.1.1-macOS-universal.pkg) and [checksum](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.1/KeyLens-1.1.1-macOS-universal.pkg.sha256). Verify with the Terminal command above. Quit KeyLens, install the package, then enable Accessibility. Double-tap ⌘ and hold the second press. Both installers are unsigned. The Mac package is not notarized.
 
 The following development and usage notes cover the macOS edition.
 
 ## Build and launch
 
-The [universal installer](https://github.com/lekkmphi/KeyLens/releases/tag/v1.1.0) installs KeyLens in Applications on Intel and Apple Silicon Macs. The package is unsigned and not notarized. To reproduce the installer locally, run `./Scripts/package_macos.sh`. The package and its checksum are written to `dist/`. This does not replace a running development build.
+The [universal installer](https://github.com/lekkmphi/KeyLens/releases/tag/v1.1.1) installs KeyLens in Applications on Intel and Apple Silicon Macs. The package is unsigned and not notarized. To reproduce the installer locally, run `./Scripts/package_macos.sh`. The package and its checksum are written to `dist/`. This does not replace a running development build.
 
 Use a Mac with Xcode 15 or later or the equivalent Command Line Tools, including Swift 5.9 or later. With the toolchain already installed, the build works offline.
 

@@ -6,26 +6,30 @@
 
 | Bộ cài | Kích thước (byte) | SHA-256 |
 | --- | ---: | --- |
-| [Windows 1.1.1 x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe) | 66.116.278 | `181ccb24634e15caa20cd867efab36a4f2b18ba5df4ff713fb4f9ae874e06427` |
-| [macOS 1.1.0 Universal](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.0/KeyLens-1.1.0-macOS-universal.pkg) | 1.743.517 | `9ab7ca377a852b08e21d8067df85224e9fb08063a52bb843d5ef7a030de14ab7` |
+| [Windows 1.1.2 x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.2/KeyLens-1.1.2-Windows-x64-Setup.exe) | 66.151.748 | `603bd798c6d474c690ff3b59a89d49026e8aabdcb64a8e3f7b3b1bba0b2e7167` |
+| [macOS 1.1.1 Universal](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.1/KeyLens-1.1.1-macOS-universal.pkg) | 1.761.849 | `07cc67ade9cc68532c63e25cabf689ed1d0b397b1dd5ec1c05704e209c40cb27` |
 
 Xem [cách kiểm tra trên từng hệ điều hành](../README.md#cài-đặt-và-nâng-cấp) và [lịch sử thay đổi](../CHANGELOG.md).
 
-## Windows 1.1.1
+## Windows 1.1.2
 
-[GitHub Actions lượt 52274232658](https://github.com/lekkmphi/KeyLens/actions/runs/52274232658) đã dựng bản x64 từ [mã phát hành](https://github.com/lekkmphi/KeyLens/tree/windows-v1.1.1/windows), cài vào thư mục tạm, chạy `--self-test` trên bản đã cài và gỡ thành công.
+Trình kiểm thử đối chiếu hai tệp trong `KeyLens-Legal` với [LICENSE](../LICENSE) và [NOTICE](../NOTICE). Kiểm tra riêng sự hiện diện của các thông báo .NET trong thư mục cài đặt.
 
-- [Checks.cs](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/Checks.cs) tạo menu Win32 nhiều cấp, thử phím nằm trong nhãn lệnh, kiểm tra dữ liệu mặc định khi thiếu menu, đọc HTML mẫu và giữ trường JSON bổ sung.
+[GitHub Actions lượt 52280320030](https://github.com/lekkmphi/KeyLens/actions/runs/52280320030) đã dựng bản x64 từ [mã phát hành](https://github.com/lekkmphi/KeyLens/tree/windows-v1.1.2/windows), cài vào thư mục tạm, chạy `--self-test` trên bản đã cài và gỡ thành công.
+
+- [Checks.cs](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.2/windows/KeyLens/Checks.cs) tạo menu Win32 nhiều cấp, thử phím nằm trong nhãn lệnh, kiểm tra dữ liệu mặc định khi thiếu menu, đọc HTML mẫu và giữ trường JSON bổ sung.
 - Kiểm tra tìm kiếm không dấu, tổ hợp phím chứa dấu cộng, nhóm thu gọn, ghim và đóng bảng, mô phỏng nhả Ctrl và Alt riêng lẻ, lưu lựa chọn, xóa nội dung tìm kiếm khi đóng, lưu cài đặt và tải lại.
 - Đã xem ảnh giao diện kết xuất từ cửa sổ thử. Chưa thử trực tiếp trên Photoshop, chưa xác nhận tương tác khay hệ thống hoặc nhiều màn hình trên mọi cấu hình Windows.
 
-Để dựng lại, dùng bản sao mới của nhánh `feature/windows-port` trên Windows với .NET 10 SDK, PowerShell và Inno Setup 6. Chạy `./windows/build.ps1` từ thư mục gốc. Bộ cài và tệp kiểm tra nằm trong `artifacts/installer`. Xem [quy trình tự động](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/.github/workflows/windows.yml).
+Để dựng lại, dùng bản sao mới của nhánh `feature/windows-port` trên Windows với .NET 10 SDK, PowerShell và Inno Setup 6. Chạy `./windows/build.ps1` từ thư mục gốc. Bộ cài và tệp kiểm tra nằm trong `artifacts/installer`. Xem [quy trình tự động](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.2/.github/workflows/windows.yml).
 
-## macOS 1.1.0
+## macOS 1.1.1
+
+Sau khi giải nén PKG, tập lệnh đối chiếu từng byte của `Contents/Resources/LICENSE.txt` và `NOTICE.txt` với mã nguồn trước khi tạo tệp SHA-256.
 
 Đạt 26/26 bài kiểm thử trên Apple Silicon. Hai bài bổ sung kiểm tra mặc định Esc, lưu tùy chọn, tự ghim, hủy đăng ký và trường hợp Esc đang bận bằng đối tượng mô phỏng. Tập lệnh [package_macos.sh](../Scripts/package_macos.sh) đã dựng cho Intel và Apple Silicon, kiểm tra chữ ký ad hoc của ứng dụng và đối chiếu tệp thực thi trong gói sau khi giải nén. Chưa chạy trực tiếp trên máy Intel hay macOS 13. Gói chưa được Apple công chứng.
 
-Chạy `./Scripts/package_macos.sh` trên Mac để tạo tệp PKG và mã SHA-256 trong `dist/`. Xem [mã nguồn macOS 1.1.0](https://github.com/lekkmphi/KeyLens/tree/v1.1.0).
+Chạy `./Scripts/package_macos.sh` trên Mac để tạo tệp PKG và mã SHA-256 trong `dist/`. Xem [mã nguồn macOS 1.1.1](https://github.com/lekkmphi/KeyLens/tree/v1.1.1).
 
 ### Kiểm tra thủ công hai cách đóng
 
