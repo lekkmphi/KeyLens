@@ -2,9 +2,9 @@
 
 ## Trạng thái ở phiên bản hiện tại
 
-**macOS 1.0.2** cập nhật biểu tượng ứng dụng và thanh menu. KL-01 đã được sửa từ 1.0.1. Các mục KL-02 đến KL-08 vẫn được theo dõi. Các dòng tham chiếu trong báo cáo gốc thuộc [mã macOS 1.0.0](https://github.com/lekkmphi/KeyLens/tree/be31dd6/Sources/KeyLens).
+**macOS 1.1.0** tự ghim bảng và cho chọn đóng bằng Esc hoặc khi thả ⌘. KL-05 cũng liên quan đến chế độ tự ghim. KL-01 đã được sửa từ 1.0.1. Các mục KL-02 đến KL-08 vẫn được theo dõi. Các dòng tham chiếu trong báo cáo gốc thuộc [mã macOS 1.0.0](https://github.com/lekkmphi/KeyLens/tree/be31dd6/Sources/KeyLens).
 
-**Windows 1.1.0** có mã nguồn và cơ chế kích hoạt riêng. Tám phát hiện dưới đây chỉ áp dụng cho macOS. Xem [kết quả kiểm thử Windows](KIEM-THU.md#windows-110), [quyền riêng tư](../PRIVACY.md#windows) và [lịch sử thay đổi](../CHANGELOG.md).
+**Windows 1.1.1** có mã nguồn và cơ chế kích hoạt riêng. Tám phát hiện dưới đây chỉ áp dụng cho macOS. Xem [kết quả kiểm thử Windows](KIEM-THU.md#windows-111), [quyền riêng tư](../PRIVACY.md#windows) và [lịch sử thay đổi](../CHANGELOG.md).
 
 ## Báo cáo gốc và tình trạng xử lý
 
