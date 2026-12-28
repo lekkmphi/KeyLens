@@ -4,9 +4,21 @@ An offline, menu-bar-only shortcut viewer for macOS 13 and later. The app uses A
 
 **Tài liệu tiếng Việt** · [Rà soát mã nguồn và các lỗi còn mở](docs/RA-SOAT-MA-NGUON.md) · [Quyền riêng tư](PRIVACY.md) · [Kiểm thử và đóng gói](docs/KIEM-THU.md)
 
-**Before editing your library** — Keep a backup of any custom JSON. KeyLens writes only the three documented fields. Extra fields may be dropped on save. Remove custom shortcuts in the app if you also want their hidden and bookmark references removed.
+## Cài đặt trên macOS
+
+Tải [KeyLens 1.0.1 cho macOS](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.1/KeyLens-1.0.1-macOS-universal.pkg) và [tệp kiểm tra SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.1/KeyLens-1.0.1-macOS-universal.pkg.sha256) vào cùng thư mục. Bộ cài dùng chung cho Mac Intel và Apple Silicon, yêu cầu macOS 13 trở lên.
+
+1. Trong thư mục tải về, chạy `shasum -a 256 -c KeyLens-1.0.1-macOS-universal.pkg.sha256`. Chỉ tiếp tục nếu kết quả là `OK`.
+2. Thoát KeyLens nếu đang chạy. Mở tệp `.pkg` và làm theo hướng dẫn của Trình cài đặt. Gói đặt ứng dụng ở `/Applications/KeyLens.app`.
+3. Mở KeyLens từ thư mục Ứng dụng và cấp quyền Trợ năng nếu macOS yêu cầu. Nếu đang dùng bản tự dựng ở vị trí khác, chỉ mở một bản cùng lúc.
+
+Gói cài đặt chưa có chữ ký Developer ID Installer và chưa được Apple công chứng. macOS có thể chặn mở gói. Có thể tự dựng từ mã nguồn theo hướng dẫn dưới đây. Không cần tắt tính năng bảo vệ của hệ thống.
+
+**Editing the library in 1.0.1** — KeyLens preserves extra fields in UTF-8 JSON objects. If the file changes outside the app, use **Reload**, review the new content, then retry. Remove custom shortcuts in the app if you also want their hidden and bookmark references removed.
 
 ## Build and launch
+
+The [universal installer](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.1) installs KeyLens in Applications on Intel and Apple Silicon Macs. The package is unsigned and not notarized. To reproduce the installer locally, run `./Scripts/package_macos.sh`. The package and its checksum are written to `dist/`. This does not replace a running development build.
 
 Use a Mac with Xcode 15 or later or the equivalent Command Line Tools, including Swift 5.9 or later. With the toolchain already installed, the build works offline.
 
@@ -36,6 +48,8 @@ The script builds an optimized executable for the current Mac, draws the icon lo
 Trong **Cài đặt chung → Ngôn ngữ**, chọn **Tiếng Việt**. KeyLens dịch tên lệnh ngay trên máy, kể cả khi Chrome dùng tiếng Anh. Ví dụ, **File → New Tab** hiển thị thành **Tệp → Mở thẻ mới**. Rê chuột lên lệnh để xem tên gốc. Các lệnh chưa khớp từ điển hoặc quy tắc dịch và tên phím tắt tự đặt vẫn giữ nguyên.
 
 Khi khởi chạy lần đầu, KeyLens sao chép cài đặt, dấu trang, mục đã ẩn và tệp phím tắt từ MyKeyClu nếu có. Dữ liệu đã có trong KeyLens được giữ nguyên. macOS có thể yêu cầu cấp lại quyền **Trợ năng** cho KeyLens. Nếu muốn mở ứng dụng khi đăng nhập, hãy kiểm tra tùy chọn này trong **Cài đặt chung**.
+
+Từ bản 1.0.1, KeyLens giữ trường bổ sung như `note` khi lưu JSON UTF-8. Nếu tệp đã thay đổi bên ngoài, hãy chọn **Phím tắt của tôi → Tải lại**, xem nội dung mới rồi thử lại thao tác vừa bị chặn. Khi nhiều bản ghi trùng cùng một phím tắt, KeyLens yêu cầu kiểm tra tệp trước khi xóa.
 - **Ignored Apps** accepts an application bundle or an identifier. Launch at login is optional and uses `SMAppService.mainApp`. macOS may request approval in Login Items.
 
 ## Custom shortcuts

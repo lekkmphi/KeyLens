@@ -94,8 +94,109 @@ private final class Fixture {
     let replacement = CustomShortcut(bundleID: "editor", title: "Copy Style", keys: "⌥⌘C")
     let data = try JSONEncoder().encode([replacement])
     try data.write(to: f.url)
-    #expect(throws: LibraryError.unreadable) { try f.library.remove(f.record) }
+    #expect(throws: LibraryError.changedOnDisk) { try f.library.remove(f.record) }
     #expect(try Data(contentsOf: f.url) == data)
     f.library.reload()
     #expect(f.library.custom == [replacement])
+}
+
+@Test func metadataOnlyChangeBlocksSaveUntilReload() throws {
+    let f = Fixture()
+    try f.library.add(f.record)
+    let changed = Data(#"[{"bundleID":"test.app","title":"Play | Stop","keys":"⇧P","note":"Keep me"}]"#.utf8)
+    try changed.write(to: f.url)
+    let other = CustomShortcut(bundleID: "test.app", title: "Next", keys: "N")
+    #expect(throws: LibraryError.changedOnDisk) { try f.library.add(other) }
+    #expect(try Data(contentsOf: f.url) == changed)
+    #expect(f.library.custom == [f.record])
+    f.library.reload()
+    try f.library.add(other)
+    let rows = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: f.url)) as? [[String: Any]])
+    #expect(rows.first?["note"] as? String == "Keep me")
+    #expect(rows.count == 2)
+}
+
+@Test func importedMetadataSurvivesAddRemoveAndReload() throws {
+    let f = Fixture()
+    try f.library.add(f.record)
+    let source = f.folder.appendingPathComponent("external.json")
+    let extended = #"{"bundleID":"test.app","title":"Zoom","keys":"Z","meta":[true,null,{"note":"a \"quote\" and } , { \\","n":1234567890123456789012345678901234567890}]}"#
+    let input = Data(("[" + extended + "]").utf8)
+    try input.write(to: source)
+    let count = try f.library.importFile(source)
+    #expect(count == 1)
+    f.library.reload()
+    try f.library.remove(f.record)
+    try f.library.add(f.record)
+    #expect(try String(contentsOf: f.url, encoding: .utf8).contains(extended))
+    #expect(try Data(contentsOf: source) == input)
+}
+
+@Test func whitespaceAndRepeatedChangesBlockImportAndDeletion() throws {
+    let f = Fixture()
+    try f.library.add(f.record)
+    f.library.hide(f.record.shortcut, in: f.record.bundleID)
+    let source = f.folder.appendingPathComponent("extra.json")
+    let extra = CustomShortcut(bundleID: "example.app", title: "Example", keys: "⌘K")
+    try JSONEncoder().encode([extra]).write(to: source)
+    var bytes = try Data(contentsOf: f.url)
+    bytes.append(0x20)
+    try bytes.write(to: f.url)
+    #expect(throws: LibraryError.changedOnDisk) { try f.library.importFile(source) }
+    #expect(try Data(contentsOf: f.url) == bytes)
+    f.library.reload()
+    bytes.append(0x0A)
+    try bytes.write(to: f.url)
+    #expect(throws: LibraryError.changedOnDisk) { try f.library.remove(f.record) }
+    #expect(f.library.hidden.count == 1)
+    #expect(try Data(contentsOf: f.url) == bytes)
+    f.library.reload()
+    let count = try f.library.importFile(source)
+    #expect(count == 1)
+}
+
+@Test func missingAndNewEmptyFilesAreDifferent() throws {
+    let f = Fixture()
+    let library = f.library
+    try FileManager.default.createDirectory(at: f.folder, withIntermediateDirectories: true)
+    let empty = Data("[]".utf8)
+    try empty.write(to: f.url)
+    #expect(throws: LibraryError.changedOnDisk) { try library.add(f.record) }
+    #expect(try Data(contentsOf: f.url) == empty)
+    library.reload()
+    try FileManager.default.removeItem(at: f.url)
+    #expect(throws: LibraryError.changedOnDisk) { try library.add(f.record) }
+    #expect(!FileManager.default.fileExists(atPath: f.url.path))
+    library.reload()
+    try library.add(f.record)
+    #expect(library.custom == [f.record])
+}
+
+@Test func twoEditorsMustReloadBeforeMerging() throws {
+    let f = Fixture()
+    try f.library.add(f.record)
+    let second = ShortcutLibrary(defaults: f.defaults, url: f.url)
+    let extra = CustomShortcut(bundleID: "test.app", title: "Another", keys: "A")
+    try f.library.add(extra)
+    #expect(throws: LibraryError.changedOnDisk) { try second.remove(f.record) }
+    second.reload()
+    #expect(second.custom == [f.record, extra])
+    try second.remove(f.record)
+    f.library.reload()
+    #expect(f.library.custom == [extra])
+}
+
+@Test func duplicateRowsKeepDistinctMetadataAndNoOpImportLeavesBytesAlone() throws {
+    let f = Fixture()
+    try FileManager.default.createDirectory(at: f.folder, withIntermediateDirectories: true)
+    let raw = Data(#"[{"bundleID":"test.app","title":"Play | Stop","keys":"⇧P","note":"one"},{"bundleID":"test.app","title":"Play | Stop","keys":"⇧P","note":"two"}]"#.utf8)
+    try raw.write(to: f.url)
+    let count = try f.library.importFile(f.url)
+    #expect(count == 0)
+    #expect(try Data(contentsOf: f.url) == raw)
+    #expect(throws: LibraryError.ambiguousRemoval) { try f.library.remove(f.record) }
+    #expect(try Data(contentsOf: f.url) == raw)
+    try f.library.add(CustomShortcut(bundleID: "test.app", title: "Pause", keys: "P"))
+    let rows = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: f.url)) as? [[String: Any]])
+    #expect(rows.compactMap { $0["note"] as? String } == ["one", "two"])
 }

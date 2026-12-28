@@ -53,6 +53,12 @@ struct LibrarySettings: View {
 
     private var errorDescription: String {
         switch failure {
+        case .ambiguousRemoval:
+            return language("Multiple entries match this shortcut. No entries were deleted. Check the duplicates in shortcuts.json, then reload.",
+                            "Có nhiều bản ghi trùng phím tắt này. Chưa xóa bản ghi nào. Hãy kiểm tra các mục trùng trong shortcuts.json rồi chọn Tải lại.")
+        case .changedOnDisk:
+            return language("The shortcut file changed outside KeyLens. Nothing was saved. Click Reload, check the changes and try again.",
+                            "Tệp phím tắt đã thay đổi bên ngoài KeyLens. Chưa ghi dữ liệu. Hãy chọn Tải lại, kiểm tra thay đổi rồi thử lại.")
         case .duplicate: return language("This shortcut already exists.", "Phím tắt này đã tồn tại.")
         case .tooLarge: return language("Use at most 5,000 entries and 2 MB.", "Tối đa 5.000 mục và 2 MB.")
         case .unsafeFile: return language("Choose a local file.", "Chọn tệp trên máy.")

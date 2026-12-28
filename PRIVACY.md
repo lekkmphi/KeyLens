@@ -18,7 +18,7 @@ Khi macOS báo Secure Input, ứng dụng chặn kích hoạt và yêu cầu d�
 
 - **Bộ nhớ tiến trình** giữ tối đa sáu kết quả quét để dùng lại trong 12 giây. Việc loại bỏ bản hết hạn diễn ra khi quét tiếp. Đóng bảng không bảo đảm xóa ngay mọi bản sao trong RAM.
 - **Tùy chọn macOS** trong miền `local.keylens.KeyLens` lưu ngôn ngữ, giao diện, cách kích hoạt, ứng dụng bị bỏ qua, mã dấu trang và thông tin mục bị ẩn. Mã định danh có thể chứa tên lệnh, đường dẫn menu và tổ hợp phím. Các dữ liệu này không được KeyLens mã hóa riêng.
-- **Thư viện cá nhân** nằm tại `~/Library/Application Support/KeyLens/shortcuts.json`. Chỉ nên dùng ba trường `bundleID`, `title` và `keys`. Xóa qua giao diện giúp dọn cả mục ẩn và dấu trang liên quan. Sửa tệp ngoài ứng dụng có các giới hạn được mô tả ở KL-01 và KL-02 trong [báo cáo](docs/RA-SOAT-MA-NGUON.md).
+- **Thư viện cá nhân** nằm tại `~/Library/Application Support/KeyLens/shortcuts.json`. Ngoài ba trường `bundleID`, `title` và `keys`, bản 1.0.1 giữ nguyên cả trường bổ sung trong từng bản ghi được nhập. Những trường này có thể chứa thông tin riêng dù không hiện trên bảng. Ứng dụng giữ nội dung tệp đã đọc trong bộ nhớ để kiểm tra xung đột khi lưu. Xóa qua giao diện giúp dọn cả mục ẩn và dấu trang liên quan. Xem KL-02 trong [báo cáo](docs/RA-SOAT-MA-NGUON.md).
 - **Di chuyển dữ liệu** từ MyKeyClu diễn ra khi khởi chạy lần đầu nếu tìm thấy dữ liệu phù hợp. Bản cũ vẫn còn trên máy. Quyền Trợ năng và đăng nhập do macOS quản lý riêng.
 - **Tệp Markdown** chỉ được tạo khi người dùng xuất. Tệp có thể bao gồm tên dự án hoặc tên tài liệu do ứng dụng khác đưa vào menu. Thư mục đồng bộ bên thứ ba có thể được macOS nhận diện là ổ cục bộ. Chọn thư mục không đồng bộ nếu muốn giữ tệp trên máy.
 

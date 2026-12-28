@@ -1,11 +1,15 @@
 import Foundation
 
-enum LibraryError: Error { case invalid, tooLarge, unsafeFile, duplicate, unreadable }
+enum LibraryError: Error {
+    case invalid, tooLarge, unsafeFile, duplicate, unreadable, changedOnDisk, ambiguousRemoval
+}
 
 final class ShortcutLibrary: ObservableObject {
     static let defaultURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("KeyLens/shortcuts.json")
-    private static let byteLimit = 2_000_000
+    private var document = ShortcutDocument()
+    // nil represents a missing file, distinct from an existing empty JSON array.
+    private var lastRead: Data?
     private let defaults: UserDefaults
     let url: URL
 
@@ -29,7 +33,10 @@ final class ShortcutLibrary: ObservableObject {
 
     func reload() {
         do {
-            custom = FileManager.default.fileExists(atPath: url.path) ? try Self.read(url) : []
+            let data = try Self.readIfPresent(url)
+            document = try data.map(ShortcutDocument.init(data:)) ?? ShortcutDocument()
+            lastRead = data
+            custom = document.shortcuts
             loadFailed = false
         } catch {
             // Never replace an invalid user-edited file with an empty library.
@@ -43,53 +50,66 @@ final class ShortcutLibrary: ObservableObject {
         guard values.volumeIsLocal == true, values.isUbiquitousItem != true else { throw LibraryError.unsafeFile }
     }
 
-    private static func read(_ url: URL) throws -> [CustomShortcut] {
-        try requireLocal(url)
-        let values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
-        guard values.isRegularFile == true else { throw LibraryError.unsafeFile }
-        guard let size = values.fileSize, size <= byteLimit else { throw LibraryError.tooLarge }
-        let data = try Data(contentsOf: url)
-        guard let records = try? JSONDecoder().decode([CustomShortcut].self, from: data)
-        else { throw LibraryError.invalid }
-        guard records.count <= 5000 else { throw LibraryError.tooLarge }
-        var seen = Set<String>()
-        return try records.map { try $0.normalized() }.filter { seen.insert($0.id).inserted }
+    private static func readIfPresent(_ url: URL) throws -> Data? {
+        do {
+            return try read(url)
+        } catch CocoaError.fileReadNoSuchFile, CocoaError.fileNoSuchFile {
+            return nil
+        }
     }
 
-    private func save(_ records: [CustomShortcut]) throws {
+    private static func read(_ url: URL) throws -> Data {
+        try requireLocal(url)
+        let values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey, .isSymbolicLinkKey])
+        guard values.isRegularFile == true, values.isSymbolicLink != true else { throw LibraryError.unsafeFile }
+        guard let size = values.fileSize, size <= ShortcutDocument.byteLimit else { throw LibraryError.tooLarge }
+        return try Data(contentsOf: url)
+    }
+
+    private func save(_ updated: ShortcutDocument) throws {
         guard !loadFailed else { throw LibraryError.unreadable }
-        if FileManager.default.fileExists(atPath: url.path) {
-            guard try Self.read(url) == custom else { throw LibraryError.unreadable }
-        } else if !custom.isEmpty {
-            throw LibraryError.unreadable
-        }
-        let encoder = JSONEncoder()
-        encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        let data = try encoder.encode(records)
-        guard data.count <= Self.byteLimit, records.count <= 5000 else { throw LibraryError.tooLarge }
+        let data = try updated.encoded()
         let folder = url.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Self.requireLocal(folder)
-        try data.write(to: url, options: .atomic)
-        custom = records
+
+        // Coordinate the byte comparison and replacement with other cooperating writers.
+        var coordinationError: NSError?
+        var writeResult: Result<Void, Error>?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: [], error: &coordinationError) { file in
+            writeResult = Result {
+                guard try Self.readIfPresent(file) == self.lastRead else { throw LibraryError.changedOnDisk }
+                try data.write(to: file, options: .atomic)
+            }
+        }
+        if let coordinationError { throw coordinationError }
+        guard let writeResult else { throw LibraryError.unreadable }
+        try writeResult.get()
+        document = updated
+        lastRead = data
+        custom = updated.shortcuts
     }
 
     @discardableResult
     func importFile(_ source: URL) throws -> Int {
-        let existing = Set(custom.map(\.id))
-        let added = try Self.read(source).filter { !existing.contains($0.id) }
-        try save(custom + added)
-        return added.count
+        var updated = document
+        let count = updated.merge(try ShortcutDocument(data: Self.read(source)))
+        if count > 0 { try save(updated) }
+        return count
     }
 
     func add(_ record: CustomShortcut) throws {
         let item = try record.normalized()
         guard !custom.contains(item) else { throw LibraryError.duplicate }
-        try save(custom + [item])
+        var updated = document
+        try updated.append(item)
+        try save(updated)
     }
 
     func remove(_ record: CustomShortcut) throws {
-        try save(custom.filter { $0.id != record.id })
+        var updated = document
+        try updated.remove(id: record.id)
+        try save(updated)
         bookmarked[record.bundleID]?.remove(record.id)
         hidden.removeAll { $0.shortcutID == record.id }
         persist()

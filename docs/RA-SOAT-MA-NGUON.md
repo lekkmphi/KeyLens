@@ -2,11 +2,11 @@
 
 **Phạm vi** — Bản mã nguồn 1.0.0 đầu tiên của KeyLens. Đã đọc 20 tệp Swift của ứng dụng, 6 tệp kiểm thử, cấu hình gói, tài nguyên, công cụ tạo biểu tượng và các tập lệnh. Đối chiếu với chức năng mô tả trong [README](../README.md).
 
-**Kết quả** — Có 8 phát hiện, gồm 5 trường hợp đã tái hiện bằng dữ liệu giả lập, 2 rủi ro từ việc đọc mã và 1 nhóm cảnh báo của trình biên dịch. Chưa thấy lỗi nghiêm trọng dẫn đến gửi dữ liệu ra ngoài trong phạm vi rà soát. Các mục dưới đây còn mở. Việc công khai kho mã không thay đổi hành vi của ứng dụng.
+**Kết quả** — Có 8 phát hiện, gồm 5 trường hợp đã tái hiện bằng dữ liệu giả lập, 2 rủi ro từ việc đọc mã và 1 nhóm cảnh báo của trình biên dịch. Chưa thấy lỗi nghiêm trọng dẫn đến gửi dữ liệu ra ngoài trong phạm vi rà soát. Bản 1.0.1 đã xử lý KL-01. Bảy mục khác còn mở. Số dòng trong phần phân tích gốc tương ứng với bản 1.0.0.
 
 | Mã | Ưu tiên | Phát hiện | Bằng chứng |
 | --- | --- | --- | --- |
-| KL-01 | Cao | Trường bổ sung trong thư viện JSON có thể bị mất khi lưu | Đã tái hiện |
+| KL-01 | Cao | Trường bổ sung trong thư viện JSON có thể bị mất khi lưu | Đã sửa ở 1.0.1 |
 | KL-02 | Trung bình | Xóa phím tắt trực tiếp trong tệp vẫn có thể để lại tên và tổ hợp phím | Đã tái hiện |
 | KL-03 | Trung bình | Không đọc được trạng thái lệnh nhưng vẫn cho nhấp | Đọc mã |
 | KL-04 | Trung bình | Bỏ qua menu sâu mà không báo kết quả thiếu | Đã tái hiện |
@@ -25,7 +25,9 @@ Thư viện chỉ giải mã ba trường `bundleID`, `title` và `keys`. Trư�
 
 **Tái hiện** — Trên một bản sao tạm, thêm một phím tắt hợp lệ rồi bổ sung trường `note` vào tệp bằng trình soạn thảo. Thêm phím tắt thứ hai qua thư viện. Lần lưu thành công, trường `note` biến mất. Không có bằng chứng mất ba trường hợp lệ trong phép thử này.
 
-**Đề xuất** — Từ chối ghi nếu nội dung tệp gốc đã thay đổi kể từ lần đọc, kể cả khi ba trường vẫn giống nhau. Sau khi tải lại, cần giữ nguyên trường mở rộng hoặc báo rõ định dạng chưa hỗ trợ và chặn ghi. Thử thêm một trường lạ, một thay đổi chỉ ở khoảng trắng và hai lần chỉnh sửa liên tiếp.
+**Đã sửa ở 1.0.1** — [ShortcutDocument.swift](../Sources/KeyLens/Model/ShortcutDocument.swift) giữ nguyên từng đối tượng JSON UTF-8 bên cạnh dữ liệu đã chuẩn hóa. Khi ghi, KeyLens có thể sắp lại khoảng trắng giữa các bản ghi. [ShortcutLibrary.swift](../Sources/KeyLens/Model/ShortcutLibrary.swift) so sánh nội dung gốc theo byte ngay trước khi thay tệp nguyên tử, trong một lượt ghi được điều phối bằng `NSFileCoordinator`. Tệp mới xuất hiện hoặc bị xóa cũng gây xung đột. Nếu xung đột, người dùng cần tải lại trước khi thử lại. Không tự ghi đè bản ghi trùng khi nhập và không xóa nhiều bản ghi có cùng định danh qua một nút xóa.
+
+**Giới hạn** — Ứng dụng khác không tham gia điều phối tệp vẫn có thể ghi trong khoảng rất ngắn giữa lúc so sánh và thay tệp. Bản sửa ngăn mất trường khi lưu về sau. Muốn phục hồi dữ liệu đã mất từ trước cần có bản gốc hoặc bản sao lưu.
 
 ## KL-02 · Dữ liệu cũ còn trong tùy chọn sau khi sửa JSON bên ngoài
 

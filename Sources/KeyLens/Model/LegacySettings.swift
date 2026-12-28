@@ -20,7 +20,7 @@ enum LegacySettings {
                 try ShortcutLibrary.requireLocal(source)
                 let values = try source.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
                 guard values.isRegularFile == true, values.isSymbolicLink != true,
-                      let size = values.fileSize, size <= 2_000_000 else { return }
+                      let size = values.fileSize, size <= ShortcutDocument.byteLimit else { return }
                 try files.createDirectory(at: folder, withIntermediateDirectories: true)
                 try ShortcutLibrary.requireLocal(folder)
                 try files.copyItem(at: source, to: destination)

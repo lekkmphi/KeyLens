@@ -1,5 +1,18 @@
 # Kiểm thử và đóng gói KeyLens
 
+## Bản sửa 1.0.1
+
+Đạt 24/24 bài kiểm thử, gồm sáu bài mới trong [LibraryTests.swift](../Tests/KeyLensTests/LibraryTests.swift). Hai bài đầu đã thất bại trên mã 1.0.0 trước khi sửa.
+
+| Trường hợp | Kết quả cần giữ |
+| --- | --- |
+| Chỉ thay trường `note` bên ngoài | Chặn lưu, giữ tệp và trạng thái, cho phép lưu sau khi tải lại |
+| Nhập trường lồng nhau, số lớn, ký tự thoát | Bản ghi nhập và tệp nguồn giữ nguyên sau khi thêm, xóa mục khác |
+| Thay khoảng trắng hai lần liên tiếp | Chặn nhập hoặc xóa trên dữ liệu cũ, giữ lại mục ẩn |
+| Mảng rỗng xuất hiện hoặc tệp bị xóa | Nhận ra khác biệt giữa tệp chưa có và tệp chứa `[]` |
+| Hai thư viện cùng mở một tệp | Bản mở sau không ghi đè thay đổi chưa tải lại |
+| Hai bản ghi cùng định danh, khác ghi chú | Nhập trùng không ghi tệp, xóa nhập nhằng bị chặn, cả hai ghi chú được giữ |
+
 ## Kết quả rà soát bản 1.0.0
 
 | Hạng mục | Kết quả | Phạm vi |
