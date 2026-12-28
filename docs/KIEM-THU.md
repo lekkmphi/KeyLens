@@ -1,0 +1,64 @@
+# Kiểm thử và đóng gói KeyLens
+
+## Kết quả rà soát bản 1.0.0
+
+| Hạng mục | Kết quả | Phạm vi |
+| --- | --- | --- |
+| Bộ kiểm thử trong kho | 18/18 đạt | Swift Testing, bao gồm 3 giá trị độ trễ trong cùng một bài |
+| 5 phép thử bổ sung ở bản sao tạm | 5/5 tái hiện hành vi đã nêu | KL-01, KL-02, KL-04, KL-07 và KL-08 trong [báo cáo](RA-SOAT-MA-NGUON.md) |
+| Đóng gói từ các tệp nguồn đã chọn | Đạt | Dựng mới ở thư mục riêng, không dùng bản ứng dụng có sẵn |
+| Kiểm tra chữ ký cục bộ | Đạt | Chữ ký ad hoc, chưa công chứng bởi Apple |
+| Kiểm tra đích chạy và liên kết | Đạt | arm64, đích tối thiểu macOS 13.0, chỉ liên kết thư viện hệ thống |
+| Kiểm tra chế độ đồng thời nghiêm ngặt | Dựng thành công, có cảnh báo | 41 vị trí cảnh báo trên Swift 6.3.1 |
+| Cú pháp tập lệnh và Info.plist | Đạt | Hai tập lệnh Bash và tệp thông tin ứng dụng |
+
+Năm phép thử bổ sung xác nhận hành vi hiện tại trên bản sao dùng một lần. Chúng không nằm trong 18 bài kiểm thử của kho và không phải bằng chứng các lỗi đã được sửa. Máy kiểm thử dùng Apple Silicon. Chưa chạy trực tiếp trên macOS 13 hay máy Intel.
+
+## Tự chạy lại
+
+Dùng một thư mục mới có mã nguồn, Xcode hoặc Command Line Tools cùng Swift 6 và Swift Testing. Bản ứng dụng dùng tệp khai báo gói Swift 5.9. Phiên bản macOS tối thiểu của thư viện kiểm thử có thể cao hơn phiên bản tối thiểu của ứng dụng.
+
+```sh
+bash -n build_app.sh
+bash -n Scripts/test.sh
+plutil -lint Resources/Info.plist
+./Scripts/test.sh
+./build_app.sh
+codesign --verify --strict --verbose=2 KeyLens.app
+otool -L KeyLens.app/Contents/MacOS/KeyLens
+otool -l KeyLens.app/Contents/MacOS/KeyLens | grep minos
+```
+
+Tập lệnh dựng ghi vào `KeyLens.app` trong thư mục hiện tại của dự án. Thoát ứng dụng nếu đang chạy từ đúng thư mục đó. Khi kiểm tra một bản đã cài, nên dùng bản sao mã nguồn riêng để không thay thế ứng dụng đang sử dụng.
+
+Để xem ảnh bảng mẫu hai ngôn ngữ, chạy `KEYLENS_PREVIEW=1 ./Scripts/test.sh`. Hai tệp `.build/overlay-en.png` và `.build/overlay-vi.png` chứa lệnh giả lập. Để kiểm tra cảnh báo cho quá trình nâng cấp Swift, chạy `swift build --disable-automatic-resolution -Xswiftc -strict-concurrency=complete`. Số cảnh báo có thể thay đổi theo SDK và phiên bản trình biên dịch.
+
+## Phạm vi tự động
+
+| Tệp | Nội dung |
+| --- | --- |
+| [ActivationTests.swift](../Tests/KeyLensTests/ActivationTests.swift) | Nhấn hai lần, giữ lần hai, hết thời gian, hủy thao tác và ba độ trễ |
+| [LibraryTests.swift](../Tests/KeyLensTests/LibraryTests.swift) | Tách dữ liệu theo ứng dụng, ẩn, hiện lại, đánh dấu, nhập và lưu JSON, xuất Markdown |
+| [MenuTranslationTests.swift](../Tests/KeyLensTests/MenuTranslationTests.swift) | Tên lệnh tiếng Việt, đường dẫn menu con, giữ nguyên lệnh tự đặt, di chuyển dữ liệu bản cũ |
+| [OverlayTests.swift](../Tests/KeyLensTests/OverlayTests.swift) | Dựng bảng ngoài màn hình và kiểm tra kích thước khi chuyển ngôn ngữ. Chưa so sánh từng điểm ảnh |
+| [ScannerTests.swift](../Tests/KeyLensTests/ScannerTests.swift) | Biểu tượng phím, phím chức năng và quy tắc bổ trợ của menu macOS |
+| [TraversalTests.swift](../Tests/KeyLensTests/TraversalTests.swift) | Menu con, mã định danh khi trùng tên, hủy quét và cây mô phỏng 10.000 dấu trang |
+
+## Kiểm tra thủ công trước khi phát hành
+
+Dùng tài liệu trống và dữ liệu mẫu. Không đưa mật khẩu, tên tệp thật hay nội dung riêng tư vào ảnh chụp, báo cáo hoặc kho mã.
+
+| Tình huống | Thao tác | Kết quả cần thấy |
+| --- | --- | --- |
+| Quyền Trợ năng | Khởi chạy lần đầu, quan sát trước và sau khi cấp quyền | Trạng thái đúng, thao tác kích hoạt hoạt động sau khi cấp quyền |
+| Hủy kích hoạt | Nhấn hai lần rồi giữ ⌘ trong TextEdit. Thử thêm Shift, phím thường hoặc nhấp bên ngoài | Bảng đóng và không tự mở lại khi chỉ thả Shift |
+| Giữ một lần | Thử lần lượt 1,0, 1,5 và 2,0 giây | Hiện khi đạt độ trễ và đóng khi thả ⌘ |
+| Ghim và Esc | Ghim, thả ⌘, chuyển ứng dụng rồi nhấn Esc | Đóng đúng bảng. Esc trở về ứng dụng sau khi đóng |
+| Secure Input | Dùng tùy chọn nhập bảo mật của Terminal trong phiên thử, không gõ dữ liệu nhạy cảm | Bảng ghim đóng, không kích hoạt lại đến khi chế độ bảo mật tắt |
+| Thực thi lệnh | Chọn lệnh tạo tài liệu mới trong TextEdit. Thử lại từ bảng đã ghim khi ứng dụng khác ở phía trước | Chỉ thực hiện khi đúng ứng dụng và lệnh còn hợp lệ |
+| Dấu trang lớn | Mở trình duyệt với dữ liệu mẫu và quét lại | Có giới hạn quét, kết quả thiếu cần được báo. Xem KL-04 |
+| Chuyển ngôn ngữ | Chọn tiếng Việt, xem nhóm Tệp và Chỉnh sửa, rồi xuất Markdown | Tên nhóm và lệnh nhất quán, phím tắt không đổi, lệnh tự đặt được giữ nguyên |
+| Danh sách bỏ qua | Thêm một ứng dụng thử, kiểm tra kích hoạt rồi bỏ khỏi danh sách | Không mở bảng trong lúc bị loại trừ |
+| Mở khi đăng nhập | Trên tài khoản thử, bật, kiểm tra sau đăng nhập, rồi tắt lại | Trạng thái khớp với mục đăng nhập của macOS |
+
+Các bước cần quyền hệ thống hoặc đăng nhập lại chưa được thực hiện trong lần rà soát này. Xem [quyền riêng tư](../PRIVACY.md) trước khi đính kèm dữ liệu chẩn đoán.

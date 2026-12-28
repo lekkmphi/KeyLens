@@ -1,0 +1,5 @@
+[
+  { "bundleID": "com.apple.Safari", "title": "Scroll down one screen", "keys": "Space" },
+  { "bundleID": "com.apple.Safari", "title": "Scroll up one screen", "keys": "⇧Space" },
+  { "bundleID": "com.google.Chrome", "title": "Focus the address bar", "keys": "⌘L" }
+]
