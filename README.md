@@ -5,9 +5,11 @@ KeyLens is an offline shortcut viewer for macOS and Windows. Both editions inclu
 | Hệ điều hành | Tải bộ cài | Mở bảng phím tắt |
 | --- | --- | --- |
 | macOS 13+, Intel và Apple Silicon | [KeyLens 1.0.1 · .pkg](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.1) | Nhấn ⌘ hai lần và giữ lần thứ hai |
-| Windows 10 22H2 hoặc 11, x64 | [KeyLens 1.0.1 · .exe](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.0.1) | Nhấn Ctrl + Alt + Space |
+| Windows 10 22H2 hoặc 11, x64 | [KeyLens 1.0.2 · .exe](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.0.2) | Nhấn Ctrl + Alt + Space |
 
 **Windows** · [Mã nguồn và hướng dẫn cài đặt trên nhánh Windows](https://github.com/lekkmphi/KeyLens/tree/feature/windows-port/windows). The per-user installer bundles the .NET runtime. The Windows edition uses a registered hotkey and a system tray icon. It includes offline reference shortcuts for apps with incomplete menus. Both installers are unsigned. Check the SHA-256 file on each release page.
+
+**Photoshop trên Windows** · Bản 1.0.2 phân biệt phím đọc từ menu và 105 phím mặc định có tên tiếng Việt. Nếu đã đổi phím, hãy [mở bảng phím xuất từ Photoshop](https://github.com/lekkmphi/KeyLens/blob/feature/windows-port/windows/README.md#photoshop).
 
 **macOS** · The following instructions and review documents cover the Swift app. It uses AppKit, SwiftUI and Apple system APIs. The Swift package has no dependencies.
 
