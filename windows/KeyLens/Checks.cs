@@ -1,4 +1,7 @@
 using System.Runtime.InteropServices;
+using System.Windows.Forms;
+using System.Windows.Media.Imaging;
+using System.Windows.Media;
 
 namespace KeyLens;
 
@@ -32,25 +35,74 @@ internal static class Checks
             if (photoshop != 0) return photoshop;
             int menu = CheckMenu();
             if (menu != 0) return menu;
-            using var panel = new PanelWindow(library);
-            using var settings = new SettingsDialog(library, "notepad");
-            _ = panel.Handle;
-            _ = settings.Handle;
-            panel.Display(null);
-            Application.DoEvents();
-            if (panel.RowCount < 10) return 20;
-            panel.Display(new Target(settings.Handle, Environment.ProcessId, "photoshop"));
-            Application.DoEvents();
-            if (panel.RowCount < Photoshop.Defaults.Length) return 22;
+            int ui = CheckWindows(library);
+            if (ui != 0) return ui;
             _ = System.Windows.Automation.AutomationElement.AcceleratorKeyProperty;
             return 0;
         }
         catch (Exception ex)
         {
             Console.Error.WriteLine(ex);
+            if (Environment.GetEnvironmentVariable("KEYLENS_RENDER_TEST") == "1")
+                File.WriteAllText("check-error.txt", ex.ToString());
             return 21;
         }
         finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    private static int CheckWindows(Library library)
+    {
+        if (!ShortcutBoard.Caps("Ctrl++").SequenceEqual(new[] { "Ctrl", "+" }) ||
+            ShortcutBoard.Columns(650, library.Settings) != 1 ||
+            ShortcutBoard.Columns(1150, library.Settings) != 3) return 50;
+        var sample = Photoshop.Defaults.Select(e => new CommandRow(e, e.Title, "", false, e.Keys == "Ctrl+T"));
+        var groups = ShortcutBoard.Arrange(sample, 3, ["File"], library.Translate);
+        if (groups[0][0] is not Heading { Group: "Bookmarked" } ||
+            groups.SelectMany(g => g).OfType<CommandRow>().Any(r => r.Item.Group == "File")) return 51;
+        library.Settings.FollowSystem = false;
+        var panel = new PanelWindow(library);
+        panel.ShowSample();
+        panel.Show();
+        panel.UpdateLayout();
+        if (panel.Board.Items.Count < 20 || !panel.CountText.Text.Contains("118")) return 52;
+        Capture(panel, "light");
+        panel.Filter.Text = "bien doi tu do";
+        if (!panel.CountText.Text.Contains("1/118")) return 53;
+        panel.Filter.Text = "Ctrl+J";
+        if (!panel.CountText.Text.Contains("1/118")) return 54;
+        panel.Filter.Text = "no such command";
+        if (panel.Board.Items.Count != 0) return 55;
+        panel.Filter.Clear();
+        library.Settings.Dark = true;
+        panel.ShowSample();
+        Capture(panel, "dark");
+        library.Settings.Vietnamese = false;
+        library.Settings.FontSize = 17;
+        panel.Width = 780;
+        panel.ShowSample();
+        Capture(panel, "compact");
+        panel.Close();
+        library.Settings.Vietnamese = true;
+        library.Settings.FontSize = 14;
+        library.Settings.Dark = false;
+        var editor = new SettingsDialog(library, "photoshop");
+        editor.Show();
+        Capture(editor, "settings");
+        editor.Close();
+        return 0;
+    }
+
+    private static void Capture(System.Windows.Window window, string name)
+    {
+        if (Environment.GetEnvironmentVariable("KEYLENS_RENDER_TEST") != "1") return;
+        window.UpdateLayout();
+        var image = new RenderTargetBitmap((int)window.ActualWidth, (int)window.ActualHeight, 96, 96, PixelFormats.Pbgra32);
+        image.Render(window);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(image));
+        Directory.CreateDirectory("ui-tests");
+        using var output = File.Create(Path.Combine("ui-tests", name + ".png"));
+        encoder.Save(output);
     }
 
     private static int CheckPhotoshop(Library library, string folder)

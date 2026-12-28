@@ -39,10 +39,17 @@ jobs:
           if ($p.ExitCode) { throw "Install failed with $($p.ExitCode)" }
           $exe = Join-Path $root 'KeyLens.Windows.exe'
           if (!(Test-Path $exe)) { throw 'Application missing' }
-          $p = Start-Process $exe -ArgumentList '--self-test' -Wait -PassThru
+          $env:KEYLENS_RENDER_TEST = '1'
+          $p = Start-Process $exe -ArgumentList '--self-test' -WorkingDirectory $PWD -Wait -PassThru
+          if (Test-Path 'check-error.txt') { Get-Content 'check-error.txt' }
           if ($p.ExitCode) { throw "Check failed with $($p.ExitCode)" }
           $p = Start-Process (Join-Path $root 'unins000.exe') -ArgumentList $flags -Wait -PassThru
           if ($p.ExitCode -or (Test-Path $exe)) { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyLens-UI
+          path: ui-tests/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: KeyLens-Windows-x64

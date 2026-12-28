@@ -1,11 +1,9 @@
 global using System;
 global using System.Collections.Generic;
-global using System.Drawing;
 global using System.IO;
 global using System.Linq;
 global using System.Threading;
 global using System.Threading.Tasks;
-global using System.Windows.Forms;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -35,6 +33,10 @@ internal sealed class Options
     public HashSet<string> Hidden { get; set; } = [];
     public HashSet<string> Ignored { get; set; } = [];
     public bool Dark { get; set; }
+    public bool FollowSystem { get; set; }
+    public bool Zebra { get; set; } = true;
+    public int Columns { get; set; }
+    public int FontSize { get; set; } = 14;
 }
 
 internal sealed class Library
@@ -101,8 +103,10 @@ internal sealed class Library
         {
             var data = Read(FileName);
             var prefs = Read(Prefs);
-            var settings = prefs == null ? new Options() : JsonSerializer.Deserialize<Options>(prefs, Json);
+            var settings = prefs == null ? new Options { FollowSystem = true } : JsonSerializer.Deserialize<Options>(prefs, Json);
             if (settings?.Stars == null || settings.Hidden == null || settings.Ignored == null) throw new InvalidDataException();
+            settings.Columns = Math.Clamp(settings.Columns, 0, 4);
+            settings.FontSize = Math.Clamp(settings.FontSize, 13, 17);
             Custom = data == null ? [] : Decode(data);
             Settings = settings;
             original = data;

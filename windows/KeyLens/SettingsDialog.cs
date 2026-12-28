@@ -1,134 +1,170 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media.Imaging;
+using Microsoft.Win32;
+
 namespace KeyLens;
 
-internal sealed class SettingsDialog : Form
+internal partial class SettingsDialog : Window
 {
     private readonly Library store;
-    private readonly TabControl tabs = new() { Dock = DockStyle.Fill };
-    private readonly ListBox custom = new() { Dock = DockStyle.Fill };
-    private readonly ListBox hidden = new() { Dock = DockStyle.Fill };
-    private readonly ListBox ignored = new() { Dock = DockStyle.Fill };
     private string T(string en, string vi) => store.T(en, vi);
-
-    public SettingsDialog(Library library, string app)
-    {
-        store = library;
-        Text = "KeyLens   /   " + T("Settings", "Cài đặt");
-        StartPosition = FormStartPosition.CenterScreen;
-        Size = new Size(730, 490);
-        MinimumSize = new Size(680, 415);
-        Font = new Font("Segoe UI", 10);
-        Controls.Add(tabs);
-        var general = new TabPage(T("General", "Cài đặt chung"));
-        var generalFlow = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, Padding = new Padding(16) };
-        var vi = new CheckBox { Text = "Tiếng Việt", Checked = store.Settings.Vietnamese, AutoSize = true };
-        var dark = new CheckBox { Text = T("Dark shortcut list", "Danh sách phím tắt nền tối"), Checked = store.Settings.Dark, AutoSize = true };
-        generalFlow.Controls.AddRange([
-            new Label { Text = T("Press Ctrl + Alt + Space to show KeyLens.", "Nhấn Ctrl + Alt + Space để hiện KeyLens."), AutoSize = true, Margin = new Padding(3, 10, 3, 24) },
-            vi, dark,
-            ButtonFor(T("Apply and close", "Áp dụng và đóng"), () =>
-            {
-                store.Settings.Vietnamese = vi.Checked;
-                store.Settings.Dark = dark.Checked;
-                store.SaveOptions();
-                Close();
-            }),
-            new Label { Text = T("Settings and shortcuts are saved locally.", "Cài đặt và phím tắt được lưu trên máy."), AutoSize = true }
-        ]);
-        general.Controls.Add(generalFlow);
-        tabs.TabPages.Add(general);
-
-        var process = new TextBox { Text = app, PlaceholderText = "chrome", Width = 126 };
-        var title = new TextBox { PlaceholderText = T("Command name", "Tên lệnh"), Width = 202 };
-        var keys = new TextBox { PlaceholderText = "Ctrl+L", Width = 128 };
-        var inputs = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 47 };
-        inputs.Controls.AddRange([process, title, keys, ButtonFor(T("Add", "Thêm"), () =>
-        {
-            var entry = new CustomEntry(process.Text.Trim().ToLowerInvariant(), title.Text.Trim(), keys.Text.Trim());
-            if (store.Custom.Any(c => c.AsRow().Id(c.App) == entry.AsRow().Id(entry.App)))
-                throw new InvalidDataException();
-            store.Replace([.. store.Custom, entry]);
-            title.Clear();
-            keys.Clear();
-        })]);
-        var page = Page(T("My shortcuts", "Phím tắt của tôi"), custom,
-            ButtonFor(T("Import JSON", "Nhập JSON"), () =>
-            {
-                using var dialog = new OpenFileDialog { Filter = "JSON (*.json)|*.json" };
-                if (dialog.ShowDialog(this) == DialogResult.OK)
-                {
-                    var count = store.Merge(dialog.FileName);
-                    MessageBox.Show(this, T($"Added {count} shortcuts.", $"Đã thêm {count} phím tắt."), "KeyLens");
-                }
-            }),
-            ButtonFor(T("Reload", "Tải lại"), () => { if (!store.Reload()) throw new InvalidDataException(); }),
-            ButtonFor(T("Delete selected", "Xóa mục đã chọn"), () =>
-            {
-                if (custom.SelectedIndex < 0) return;
-                var next = store.Custom.ToList();
-                next.RemoveAt(custom.SelectedIndex);
-                store.Replace(next);
-            }));
-        page.Controls.Add(inputs);
-
-        Page(T("Hidden", "Đã ẩn"), hidden, ButtonFor(T("Restore", "Hiện lại"), () =>
-        {
-            if (hidden.SelectedItem is not Hidden item) return;
-            store.Settings.Hidden.Remove(item.Id);
-            store.SaveOptions();
-        }));
-        var exclude = new TextBox { Text = app, Width = 200, PlaceholderText = "notepad" };
-        Page(T("Ignored apps", "Ứng dụng bỏ qua"), ignored, exclude,
-            ButtonFor(T("Ignore", "Bỏ qua"), () =>
-            {
-                var key = exclude.Text.Trim().ToLowerInvariant();
-                if (key.EndsWith(".exe")) key = key[..^4];
-                if (key.Length == 0) return;
-                store.Settings.Ignored.Add(key);
-                store.SaveOptions();
-            }),
-            ButtonFor(T("Remove", "Xóa"), () =>
-            {
-                if (ignored.SelectedItem is not string key) return;
-                store.Settings.Ignored.Remove(key);
-                store.SaveOptions();
-            }));
-        Populate();
-    }
-
+    private sealed record Page(string Label, string Glyph, FrameworkElement View);
     private sealed record Hidden(string Id)
     {
         public override string ToString() => Id.Replace("\u001f", "   ·   ");
     }
 
-    private TabPage Page(string label, ListBox list, params Control[] controls)
+    public SettingsDialog(Library library, string app)
     {
-        var page = new TabPage(label) { Padding = new Padding(12) };
-        var bar = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 52, Padding = new Padding(0, 5, 0, 0) };
-        bar.Controls.AddRange(controls);
-        page.Controls.Add(list);
-        page.Controls.Add(bar);
-        tabs.TabPages.Add(page);
-        return page;
+        store = library;
+        InitializeComponent();
+        Surface.Apply(this, store.Settings);
+        using var icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath);
+        if (icon != null)
+            Logo.Source = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+        Title = "KeyLens  ·  " + T("Settings", "Cài đặt");
+        CloseButton.ToolTip = T("Close", "Đóng");
+        Nav.ItemsSource = new Page[] {
+            new(T("General", "Cài đặt chung"), "\uE713", General),
+            new(T("My shortcuts", "Phím tắt của tôi"), "\uE765", CustomPage),
+            new(T("Hidden", "Đã ẩn"), "\uED1A", HiddenPage),
+            new(T("Ignored apps", "Ứng dụng bỏ qua"), "\uE8D0", IgnoredPage)
+        };
+        Nav.SelectedIndex = 0;
+        LanguageLabel.Text = T("Language", "Ngôn ngữ");
+        ThemeLabel.Text = T("Appearance", "Giao diện");
+        FontLabel.Text = T("Font size", "Cỡ chữ");
+        ColumnLabel.Text = T("Columns", "Số cột");
+        StripeLabel.Text = T("Alternate rows", "Tô màu xen kẽ");
+        LanguageChoice.ItemsSource = new[] { "Tiếng Việt", "English" };
+        Theme.ItemsSource = new[] { T("System", "Hệ thống"), T("Light", "Sáng"), T("Dark", "Tối") };
+        TextSize.ItemsSource = Enumerable.Range(13, 5);
+        Columns.ItemsSource = new[] { T("Auto", "Tự động"), "1", "2", "3", "4" };
+        Stripes.ItemsSource = new[] { T("On", "Bật"), T("Off", "Tắt") };
+        Apply.Content = T("Apply and close", "Áp dụng và đóng");
+        ProcessName.Text = Exclude.Text = app;
+        AppLabel.Text = T("Process name", "Tên tiến trình");
+        Exclude.ToolTip = AppLabel.Text;
+        CommandLabel.Text = T("Command", "Tên lệnh");
+        ShortcutLabel.Text = T("Shortcut", "Phím tắt");
+        Add.Content = T("Add", "Thêm");
+        Delete.Content = T("Delete selected", "Xóa mục đã chọn");
+        Import.Content = T("Import JSON", "Nhập JSON");
+        Reload.Content = T("Reload", "Tải lại");
+        Restore.Content = T("Restore", "Hiện lại");
+        Ignore.Content = T("Ignore", "Bỏ qua");
+        Remove.Content = T("Remove", "Xóa");
+        LoadOptions();
+        Populate();
+    }
+
+    private void LoadOptions()
+    {
+        var s = store.Settings;
+        LanguageChoice.SelectedIndex = s.Vietnamese ? 0 : 1;
+        Theme.SelectedIndex = s.FollowSystem ? 0 : s.Dark ? 2 : 1;
+        TextSize.SelectedIndex = s.FontSize - 13;
+        Columns.SelectedIndex = s.Columns;
+        Stripes.SelectedIndex = s.Zebra ? 0 : 1;
+    }
+
+    private void PageChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (Nav.SelectedItem is not Page active) return;
+        foreach (Page page in Nav.Items) page.View.Visibility = page == active ? Visibility.Visible : Visibility.Collapsed;
+        PageTitle.Text = active.Label;
     }
 
     private void Populate()
     {
-        custom.DataSource = store.Custom.ToList();
-        hidden.DataSource = store.Settings.Hidden.Select(x => new Hidden(x)).ToList();
-        ignored.DataSource = store.Settings.Ignored.Order().ToList();
+        Custom.ItemsSource = store.Custom.ToList();
+        HiddenItems.ItemsSource = store.Settings.Hidden.Select(id => new Hidden(id)).ToList();
+        Ignored.ItemsSource = store.Settings.Ignored.Order().ToList();
     }
 
-    private Button ButtonFor(string text, Action execute)
+    private void Guard(Action edit)
     {
-        var button = new Button { Text = text, AutoSize = true };
-        button.Click += (_, _) =>
+        try { edit(); }
+        catch
         {
-            try { execute(); if (!IsDisposed) Populate(); }
-            catch
-            {
-                MessageBox.Show(this, T("Check your data. If the file changed, reload it before saving.", "Kiểm tra dữ liệu. Nếu tệp đã thay đổi, hãy tải lại trước khi lưu."), "KeyLens");
-            }
-        };
-        return button;
+            MessageBox.Show(this, T("Check the data. If the file changed, reload before saving.",
+                "Kiểm tra dữ liệu. Nếu tệp đã thay đổi, hãy tải lại trước khi lưu."), "KeyLens");
+        }
+        if (IsVisible) Populate();
+    }
+
+    private void Save(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        var s = store.Settings;
+        s.Vietnamese = LanguageChoice.SelectedIndex == 0;
+        s.FollowSystem = Theme.SelectedIndex == 0;
+        s.Dark = Theme.SelectedIndex == 2;
+        s.Zebra = Stripes.SelectedIndex == 0;
+        s.Columns = Math.Max(0, Columns.SelectedIndex);
+        s.FontSize = 13 + Math.Max(0, TextSize.SelectedIndex);
+        store.SaveOptions();
+        Close();
+    });
+
+    private void AddRow(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        var row = new CustomEntry(ProcessName.Text.Trim().ToLowerInvariant(), CommandName.Text.Trim(), Shortcut.Text.Trim());
+        if (store.Custom.Any(c => c.AsRow().Id(c.App) == row.AsRow().Id(row.App))) throw new InvalidDataException();
+        store.Replace([.. store.Custom, row]);
+        CommandName.Clear();
+        Shortcut.Clear();
+    });
+
+    private void ImportFile(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        var file = new OpenFileDialog { Filter = "JSON (*.json)|*.json" };
+        if (file.ShowDialog(this) != true) return;
+        int count = store.Merge(file.FileName);
+        MessageBox.Show(this, T($"Added {count} shortcuts.", $"Đã thêm {count} phím tắt."), "KeyLens");
+    });
+
+    private void ReloadFile(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        if (!store.Reload()) throw new InvalidDataException();
+        LoadOptions();
+    });
+
+    private void DeleteRow(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        if (Custom.SelectedIndex < 0) return;
+        var next = store.Custom.ToList();
+        next.RemoveAt(Custom.SelectedIndex);
+        store.Replace(next);
+    });
+
+    private void RestoreRow(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        if (HiddenItems.SelectedItem is not Hidden row) return;
+        store.Settings.Hidden.Remove(row.Id);
+        store.SaveOptions();
+    });
+
+    private void IgnoreApp(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        var key = Exclude.Text.Trim().ToLowerInvariant();
+        if (key.EndsWith(".exe")) key = key[..^4];
+        if (key.Length == 0) throw new InvalidDataException();
+        store.Settings.Ignored.Add(key);
+        store.SaveOptions();
+    });
+
+    private void AllowApp(object sender, RoutedEventArgs e) => Guard(() =>
+    {
+        if (Ignored.SelectedItem is not string key) return;
+        store.Settings.Ignored.Remove(key);
+        store.SaveOptions();
+    });
+
+    private void Drag(object sender, MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == MouseButtonState.Pressed) DragMove();
     }
 }
