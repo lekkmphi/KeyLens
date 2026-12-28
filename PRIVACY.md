@@ -1,6 +1,6 @@
 # Quyền riêng tư của KeyLens
 
-KeyLens cho **macOS 1.1.0** và **Windows 1.1.1** tra cứu phím tắt và dịch tên lệnh trên máy. Ứng dụng không có dịch vụ máy chủ, phân tích hành vi hay trình tải cập nhật. Người dùng chủ động tải bộ cài từ GitHub. Nội dung dưới đây mô tả mã nguồn và hành vi đã kiểm tra, chưa bao gồm đo lưu lượng trên từng cấu hình.
+KeyLens cho **macOS 1.1.1** và **Windows 1.1.2** tra cứu phím tắt và dịch tên lệnh trên máy. Ứng dụng không có dịch vụ máy chủ, phân tích hành vi hay trình tải cập nhật. Người dùng chủ động tải bộ cài từ GitHub. Nội dung dưới đây mô tả mã nguồn và hành vi đã kiểm tra, chưa bao gồm đo lưu lượng trên từng cấu hình.
 
 ## Windows
 
@@ -15,7 +15,7 @@ KeyLens cho **macOS 1.1.0** và **Windows 1.1.1** tra cứu phím tắt và dị
 
 Thoát KeyLens từ khay hệ thống trước khi sao lưu. Trình gỡ Windows để lại thư viện và tùy chọn trong thư mục dữ liệu. Bản cũ ở `%APPDATA%\KeyLens` cũng có thể còn trên máy. Không đưa các tệp này lên GitHub khi báo lỗi.
 
-Xem [giao diện và tìm kiếm](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/PanelWindow.xaml.cs), [bộ quét](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/Scanner.cs), [tệp Photoshop](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/PhotoshopSummary.cs) và [thư viện Windows](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/Library.cs).
+Xem [giao diện và tìm kiếm](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.2/windows/KeyLens/PanelWindow.xaml.cs), [bộ quét](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.2/windows/KeyLens/Scanner.cs), [tệp Photoshop](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.2/windows/KeyLens/PhotoshopSummary.cs) và [thư viện Windows](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.2/windows/KeyLens/Library.cs).
 
 ## macOS
 
