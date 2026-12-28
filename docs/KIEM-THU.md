@@ -1,6 +1,35 @@
 # Kiểm thử và đóng gói KeyLens
 
-## Bản sửa 1.0.1
+## Bộ cài đang phát hành
+
+Đã tải lại hai bộ cài cùng hai tệp `.sha256` từ liên kết công khai trên GitHub và so sánh từng byte với bản đóng gói. Cả hai bộ cài đều đạt phép kiểm tra SHA-256. Các mã này dùng để phát hiện sai khác giữa các tệp. Cả hai bộ cài đều chưa có chữ ký số của nhà phát hành.
+
+| Bộ cài | Kích thước (byte) | SHA-256 |
+| --- | ---: | --- |
+| [Windows 1.1.0 x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe) | 66.115.417 | `08ccfde3ced0d78f6d97e9389fc237b95944eb27d52e326a7f063bbd86bdcab6` |
+| [macOS 1.0.2 Universal](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg) | 1.735.789 | `d390e20e80578a9eb91dc40c51e827a3965dcdf4fd9a8902ae744df42295b8c1` |
+
+Xem [cách kiểm tra trên từng hệ điều hành](../README.md#cài-đặt-và-nâng-cấp) và [lịch sử thay đổi](../CHANGELOG.md).
+
+## Windows 1.1.0
+
+[GitHub Actions lượt 52271870108](https://github.com/lekkmphi/KeyLens/actions/runs/52271870108) đã dựng bản x64 từ [mã phát hành](https://github.com/lekkmphi/KeyLens/tree/windows-v1.1.0/windows), cài vào thư mục tạm, chạy `--self-test` trên bản đã cài và gỡ thành công.
+
+- [Checks.cs](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/Checks.cs) tạo menu Win32 nhiều cấp, thử phím nằm trong nhãn lệnh, kiểm tra dữ liệu mặc định khi thiếu menu, đọc HTML mẫu và giữ trường JSON bổ sung.
+- Kiểm tra tìm kiếm không dấu, tổ hợp phím chứa dấu cộng, nhóm thu gọn, ghim và đóng bảng, xóa nội dung tìm kiếm khi đóng, lưu cài đặt và tải lại.
+- Đã xem ảnh giao diện kết xuất từ cửa sổ thử. Chưa thử trực tiếp trên Photoshop, chưa xác nhận tương tác khay hệ thống hoặc nhiều màn hình trên mọi cấu hình Windows.
+
+Để dựng lại, dùng bản sao mới của nhánh `feature/windows-port` trên Windows với .NET 10 SDK, PowerShell và Inno Setup 6. Chạy `./windows/build.ps1` từ thư mục gốc. Bộ cài và tệp kiểm tra nằm trong `artifacts/installer`. Xem [quy trình tự động](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/.github/workflows/windows.yml).
+
+## macOS 1.0.2
+
+Đạt 24/24 bài kiểm thử trên Apple Silicon. Tập lệnh [package_macos.sh](../Scripts/package_macos.sh) đã dựng cho Intel và Apple Silicon, kiểm tra chữ ký ad hoc của ứng dụng và đối chiếu tệp thực thi trong gói sau khi giải nén. Chưa chạy trực tiếp trên máy Intel hay macOS 13. Gói chưa được Apple công chứng.
+
+Chạy `./Scripts/package_macos.sh` trên Mac để tạo tệp PKG và mã SHA-256 trong `dist/`. Xem [mã nguồn macOS 1.0.2](https://github.com/lekkmphi/KeyLens/tree/v1.0.2).
+
+## Lịch sử kiểm thử macOS
+
+### Bản sửa 1.0.1
 
 Đạt 24/24 bài kiểm thử, gồm sáu bài mới trong [LibraryTests.swift](../Tests/KeyLensTests/LibraryTests.swift). Hai bài đầu đã thất bại trên mã 1.0.0 trước khi sửa.
 
@@ -13,7 +42,7 @@
 | Hai thư viện cùng mở một tệp | Bản mở sau không ghi đè thay đổi chưa tải lại |
 | Hai bản ghi cùng định danh, khác ghi chú | Nhập trùng không ghi tệp, xóa nhập nhằng bị chặn, cả hai ghi chú được giữ |
 
-## Kết quả rà soát bản 1.0.0
+### Kết quả rà soát bản 1.0.0
 
 | Hạng mục | Kết quả | Phạm vi |
 | --- | --- | --- |
@@ -27,7 +56,7 @@
 
 Năm phép thử bổ sung xác nhận hành vi hiện tại trên bản sao dùng một lần. Chúng không nằm trong 18 bài kiểm thử của kho và không phải bằng chứng các lỗi đã được sửa. Máy kiểm thử dùng Apple Silicon. Chưa chạy trực tiếp trên macOS 13 hay máy Intel.
 
-## Tự chạy lại
+## Tự chạy lại trên macOS
 
 Dùng một thư mục mới có mã nguồn, Xcode hoặc Command Line Tools cùng Swift 6 và Swift Testing. Bản ứng dụng dùng tệp khai báo gói Swift 5.9. Phiên bản macOS tối thiểu của thư viện kiểm thử có thể cao hơn phiên bản tối thiểu của ứng dụng.
 
@@ -46,7 +75,7 @@ Tập lệnh dựng ghi vào `KeyLens.app` trong thư mục hiện tại của d
 
 Để xem ảnh bảng mẫu hai ngôn ngữ, chạy `KEYLENS_PREVIEW=1 ./Scripts/test.sh`. Hai tệp `.build/overlay-en.png` và `.build/overlay-vi.png` chứa lệnh giả lập. Để kiểm tra cảnh báo cho quá trình nâng cấp Swift, chạy `swift build --disable-automatic-resolution -Xswiftc -strict-concurrency=complete`. Số cảnh báo có thể thay đổi theo SDK và phiên bản trình biên dịch.
 
-## Phạm vi tự động
+## Phạm vi tự động trên macOS
 
 | Tệp | Nội dung |
 | --- | --- |
@@ -57,7 +86,7 @@ Tập lệnh dựng ghi vào `KeyLens.app` trong thư mục hiện tại của d
 | [ScannerTests.swift](../Tests/KeyLensTests/ScannerTests.swift) | Biểu tượng phím, phím chức năng và quy tắc bổ trợ của menu macOS |
 | [TraversalTests.swift](../Tests/KeyLensTests/TraversalTests.swift) | Menu con, mã định danh khi trùng tên, hủy quét và cây mô phỏng 10.000 dấu trang |
 
-## Kiểm tra thủ công trước khi phát hành
+## Kiểm tra thủ công trước khi phát hành macOS
 
 Dùng tài liệu trống và dữ liệu mẫu. Không đưa mật khẩu, tên tệp thật hay nội dung riêng tư vào ảnh chụp, báo cáo hoặc kho mã.
 

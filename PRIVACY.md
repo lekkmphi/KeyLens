@@ -1,8 +1,24 @@
 # Quyền riêng tư của KeyLens
 
-KeyLens hiển thị phím tắt của ứng dụng đang dùng. Bản mã nguồn này không khai báo gói bên ngoài, dịch vụ máy chủ, phân tích hành vi hoặc trình cập nhật. Từ điển tiếng Việt nằm trong ứng dụng. Kiểm tra tĩnh không thay thế việc đo lưu lượng trên từng cấu hình macOS.
+KeyLens cho **macOS 1.0.2** và **Windows 1.1.0** tra cứu phím tắt và dịch tên lệnh trên máy. Ứng dụng không có dịch vụ máy chủ, phân tích hành vi hay trình tải cập nhật. Người dùng chủ động tải bộ cài từ GitHub. Nội dung dưới đây mô tả mã nguồn và hành vi đã kiểm tra, chưa bao gồm đo lưu lượng trên từng cấu hình.
 
-## Những gì KeyLens đọc
+## Windows
+
+| Hoạt động | Dữ liệu và thời gian lưu |
+| --- | --- |
+| Kích hoạt và quét | Windows chuyển tổ hợp đã đăng ký `Ctrl + Alt + Space` tới KeyLens. Ứng dụng nhận biết cửa sổ trước qua mã cửa sổ, mã tiến trình và tên tiến trình. Bộ quét đọc lệnh từ menu Win32 và UI Automation, không theo dõi nội dung gõ ở ứng dụng khác. |
+| Tìm kiếm trong bảng | Ô tìm kiếm dùng nội dung người dùng nhập vào chính KeyLens để lọc tại chỗ. Đóng bảng sẽ xóa ô này. KeyLens không ghi lịch sử tìm kiếm vào thư viện hay tùy chọn. |
+| Tệp Photoshop | Chỉ đọc bảng HTML người dùng chủ động chọn. Ứng dụng phân tích văn bản trong bảng và không thực thi HTML. Các lệnh nằm trong bộ nhớ đến khi chọn lại mặc định, thay tệp hoặc thoát KeyLens. Dấu trang, mục ẩn và tệp xuất có thể giữ tên lệnh sau khi kết thúc phiên. |
+| Tùy chọn và thư viện | `%LOCALAPPDATA%\KeyLens\preferences.json` lưu tùy chọn, các ứng dụng bỏ qua, định danh dấu trang và mục ẩn. `%LOCALAPPDATA%\KeyLens\shortcuts.json` lưu phím cá nhân và các trường bổ sung. Việc xóa một dòng trong thư viện có thể để lại định danh trong tùy chọn. |
+| Xuất Markdown | Tệp xuất có thể chứa tên lệnh từ menu, thư viện riêng và bảng Photoshop. Bộ lọc tìm kiếm không giới hạn phạm vi xuất. Kiểm tra cả những nhóm đã thu gọn trước khi chia sẻ. |
+
+Thoát KeyLens từ khay hệ thống trước khi sao lưu. Trình gỡ Windows để lại thư viện và tùy chọn trong thư mục dữ liệu. Bản cũ ở `%APPDATA%\KeyLens` cũng có thể còn trên máy. Không đưa các tệp này lên GitHub khi báo lỗi.
+
+Xem [giao diện và tìm kiếm](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/PanelWindow.xaml.cs), [bộ quét](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/Scanner.cs), [tệp Photoshop](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/PhotoshopSummary.cs) và [thư viện Windows](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/Library.cs).
+
+## macOS
+
+### Những gì KeyLens đọc
 
 | Chức năng | Dữ liệu | Giới hạn |
 | --- | --- | --- |
@@ -14,21 +30,21 @@ KeyLens hiển thị phím tắt của ứng dụng đang dùng. Bản mã ngu�
 
 Khi macOS báo Secure Input, ứng dụng chặn kích hoạt và yêu cầu dừng quét hoặc đóng bảng ở lần kiểm tra tiếp theo. Tính năng này phụ thuộc vào tín hiệu của hệ điều hành. KeyLens không đọc nội dung trường mật khẩu để tự xác định trạng thái.
 
-## Dữ liệu nằm ở đâu
+### Dữ liệu nằm ở đâu
 
 - **Bộ nhớ tiến trình** giữ tối đa sáu kết quả quét để dùng lại trong 12 giây. Việc loại bỏ bản hết hạn diễn ra khi quét tiếp. Đóng bảng không bảo đảm xóa ngay mọi bản sao trong RAM.
 - **Tùy chọn macOS** trong miền `local.keylens.KeyLens` lưu ngôn ngữ, giao diện, cách kích hoạt, ứng dụng bị bỏ qua, mã dấu trang và thông tin mục bị ẩn. Mã định danh có thể chứa tên lệnh, đường dẫn menu và tổ hợp phím. Các dữ liệu này không được KeyLens mã hóa riêng.
-- **Thư viện cá nhân** nằm tại `~/Library/Application Support/KeyLens/shortcuts.json`. Ngoài ba trường `bundleID`, `title` và `keys`, bản 1.0.1 giữ nguyên cả trường bổ sung trong từng bản ghi được nhập. Những trường này có thể chứa thông tin riêng dù không hiện trên bảng. Ứng dụng giữ nội dung tệp đã đọc trong bộ nhớ để kiểm tra xung đột khi lưu. Xóa qua giao diện giúp dọn cả mục ẩn và dấu trang liên quan. Xem KL-02 trong [báo cáo](docs/RA-SOAT-MA-NGUON.md).
+- **Thư viện cá nhân** nằm tại `~/Library/Application Support/KeyLens/shortcuts.json`. Ngoài ba trường `bundleID`, `title` và `keys`, KeyLens từ bản 1.0.1 giữ nguyên cả trường bổ sung trong từng bản ghi được nhập. Những trường này có thể chứa thông tin riêng dù không hiện trên bảng. Ứng dụng giữ nội dung tệp đã đọc trong bộ nhớ để kiểm tra xung đột khi lưu. Xóa qua giao diện giúp dọn cả mục ẩn và dấu trang liên quan. Xem KL-02 trong [báo cáo](docs/RA-SOAT-MA-NGUON.md).
 - **Di chuyển dữ liệu** từ MyKeyClu diễn ra khi khởi chạy lần đầu nếu tìm thấy dữ liệu phù hợp. Bản cũ vẫn còn trên máy. Quyền Trợ năng và đăng nhập do macOS quản lý riêng.
 - **Tệp Markdown** chỉ được tạo khi người dùng xuất. Tệp có thể bao gồm tên dự án hoặc tên tài liệu do ứng dụng khác đưa vào menu. Thư mục đồng bộ bên thứ ba có thể được macOS nhận diện là ổ cục bộ. Chọn thư mục không đồng bộ nếu muốn giữ tệp trên máy.
 
-## Khi chia sẻ hoặc gỡ ứng dụng
+### Khi chia sẻ hoặc gỡ ứng dụng
 
 Trước khi chia sẻ, mở tệp xuất và xem kỹ từng dòng. Không gửi nguyên thư viện cá nhân, tệp tùy chọn, nhật ký hệ thống hoặc ảnh chụp có tên tài liệu riêng. [Tệp ví dụ](Resources/shortcuts.example.json) chỉ dùng các phím phổ biến của Safari và Chrome.
 
 Để ngừng theo dõi thao tác kích hoạt, thoát KeyLens từ thanh menu. Có thể tắt **Mở khi đăng nhập** và thu hồi quyền trong **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng**. Xóa gói ứng dụng có thể vẫn để lại thư viện, tùy chọn, tệp xuất và dữ liệu bản cũ. Sao lưu dữ liệu cần giữ trước khi dọn riêng từng phần.
 
-## Kiểm tra mã nguồn
+### Kiểm tra mã nguồn macOS
 
 - [Theo dõi kích hoạt](Sources/KeyLens/Activation/ActivationMonitor.swift) và [phím Esc](Sources/KeyLens/Activation/EscapeShortcut.swift)
 - [Đọc menu và thực thi lệnh](Sources/KeyLens/Scanner/MenuReader.swift) và [bộ nhớ đệm](Sources/KeyLens/Scanner/MenuScanner.swift)

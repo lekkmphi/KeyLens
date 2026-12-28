@@ -1,37 +1,99 @@
 # KeyLens
 
-![Biểu tượng bàn phím và kính lúp](docs/keylens.png)
+<img src="docs/keylens.png" alt="Kính lúp phóng to phím K trên bàn phím" width="88" align="right">
 
-KeyLens is an offline shortcut viewer for macOS and Windows. Both editions include English and Vietnamese labels.
+Tra cứu phím tắt của ứng dụng đang dùng trên **macOS và Windows**. KeyLens dịch tên lệnh sang tiếng Việt ngay trên máy. Bạn có thể đánh dấu lệnh hay quên, ẩn lệnh đã thuộc và xuất danh sách ra Markdown.
 
-| Hệ điều hành | Tải bộ cài | Mở bảng phím tắt |
+Offline keyboard shortcut viewer for macOS and Windows, with Vietnamese and English labels. [English quick start](#english-quick-start)
+
+## Tải bộ cài
+
+| Hệ điều hành | Tải trực tiếp | Kiểm tra | Mở bảng |
+| --- | --- | --- | --- |
+| Windows 10 22H2 hoặc 11, x64 | **[KeyLens 1.1.0 · EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe)** | [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe.sha256) | `Ctrl + Alt + Space` |
+| macOS 13 trở lên, Intel và Apple Silicon | **[KeyLens 1.0.2 · PKG](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg)** | [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg.sha256) | Nhấn ⌘ hai lần và giữ lần thứ hai |
+
+[Cài đặt và nâng cấp](#cài-đặt-và-nâng-cấp) · [Lịch sử thay đổi](CHANGELOG.md) · [Tất cả bản phát hành](https://github.com/lekkmphi/KeyLens/releases) · [Quyền riêng tư](PRIVACY.md)
+
+**Khi nâng cấp**, thoát KeyLens từ thanh menu hoặc khay hệ thống. Nếu có phím tự đặt, hãy [sao lưu thư viện](#phím-tắt-cá-nhân) trước khi cài. KeyLens không tự tải bản cập nhật. Chọn đúng tệp theo hệ điều hành, tránh tải nhầm gói mã nguồn ZIP.
+
+## Có gì mới
+
+**Windows 1.1.0** chia lệnh thành các nhóm có thể thu gọn. Nhấp vào bánh răng góc dưới bên trái để chọn giao diện hệ thống, sáng hoặc tối, cỡ chữ 13–17, số cột tự động hoặc 1–4 và màu hàng xen kẽ. Màn hình hẹp có thể hiển thị ít cột hơn.
+
+**macOS 1.0.2** dùng biểu tượng bàn phím và kính lúp mới, đồng bộ với Windows. Tìm hình bàn phím có kính lúp trên thanh menu để vào Cài đặt. Thao tác ⌘ vẫn như trước.
+
+![KeyLens Windows với 105 phím mặc định Photoshop và 13 phím Windows trong giao diện tối](docs/windows-dark.png)
+
+<details>
+<summary>Xem giao diện sáng và cài đặt trên Windows</summary>
+
+![Bảng phím tắt sáng với dữ liệu mẫu Photoshop](docs/windows-light.png)
+
+![Cài đặt giao diện, ngôn ngữ, cỡ chữ và số cột](docs/windows-settings.png)
+
+</details>
+
+## Cài đặt và nâng cấp
+
+Tải cả bộ cài và tệp `.sha256` cùng hàng vào một thư mục. Nếu mã không khớp, dừng cài đặt và tải lại từ [GitHub Releases](https://github.com/lekkmphi/KeyLens/releases). Hai bộ cài chưa ký bằng chứng thư phát hành. Gói PKG chưa được Apple công chứng. Không cần tắt các tính năng bảo vệ hệ thống.
+
+### Windows
+
+1. Mở PowerShell tại thư mục tải về và chạy đoạn sau. Chỉ tiếp tục khi kết quả là `True`.
+
+   ```powershell
+   $file = 'KeyLens-1.1.0-Windows-x64-Setup.exe'
+   $expected = ((Get-Content "$file.sha256" -Raw) -split '\s+')[0]
+   (Get-FileHash $file -Algorithm SHA256).Hash -eq $expected
+   ```
+
+2. Chạy tệp EXE. Bộ cài đã có .NET và mặc định cài vào `%LOCALAPPDATA%\Programs\KeyLens` cho người dùng hiện tại. Có thể chọn khởi động cùng Windows.
+3. Mở KeyLens từ Start, chuyển sang ứng dụng muốn tra cứu rồi nhấn **Ctrl + Alt + Space**. Nếu tổ hợp này đang bận, nhấp đúp biểu tượng KeyLens ở khay hệ thống. Nhấn **Esc** khi bảng có tiêu điểm để đóng.
+4. Thử nhập `bien doi tu do`, `Free Transform` hoặc `Ctrl+T` trong ô tìm kiếm khi đang xem Photoshop bằng tiếng Việt. Di chuột lên một dòng để xem nguồn. Chỉ **Menu · Nhấp đúp** cho phép chạy lệnh.
+
+**Photoshop** có thể không cung cấp đầy đủ menu cho Windows. Ảnh mẫu hiển thị 105 phím Photoshop và 13 phím Windows có sẵn. Nếu đã đổi phím, dùng **Edit → Keyboard Shortcuts → Summarize** trong Photoshop rồi mở tệp HTML qua biểu tượng bàn phím của KeyLens. Xem [hướng dẫn Photoshop](https://github.com/lekkmphi/KeyLens/blob/feature/windows-port/windows/README.md#photoshop).
+
+### macOS
+
+1. Mở Terminal trong thư mục chứa hai tệp vừa tải. Chỉ tiếp tục khi kết quả là `OK`.
+
+   ```sh
+   shasum -a 256 -c KeyLens-1.0.2-macOS-universal.pkg.sha256
+   ```
+
+2. Mở tệp PKG, cài vào `/Applications` và mở KeyLens từ thư mục Ứng dụng. Chỉ chạy một bản KeyLens tại một thời điểm.
+3. Trong **Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Trợ năng**, bật quyền cho KeyLens. Sau khi đổi vị trí hoặc cài lại ứng dụng, macOS có thể yêu cầu cấp lại quyền.
+4. Trong TextEdit, nhấn ⌘ hai lần nhanh và giữ lần hai. Thả để đóng. Có thể chọn giữ ⌘ một lần với độ trễ 1 giây, 1,5 giây hoặc 2 giây ở **Cài đặt chung**. Khi ghim bảng, nhấn Esc để đóng.
+5. Nhấp một lần để chạy lệnh menu đang khả dụng. Nếu bảng không hiện, kiểm tra quyền Trợ năng, danh sách ứng dụng bị bỏ qua và trạng thái Secure Input.
+
+## Phím tắt cá nhân
+
+Trong **Phím tắt của tôi**, bạn có thể thêm thủ công hoặc nhập tệp JSON. Mục tự tạo chỉ dùng để tra cứu. Chọn tiếng Việt để dịch các lệnh nằm trong từ điển. Tên do bạn đặt và tên chưa có bản dịch được giữ nguyên.
+
+| Nền tảng | Tệp cần sao lưu nếu có | Ví dụ trường `bundleID` |
 | --- | --- | --- |
-| macOS 13+, Intel và Apple Silicon | [KeyLens 1.0.2 · .pkg](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.2) | Nhấn ⌘ hai lần và giữ lần thứ hai |
-| Windows 10 22H2 hoặc 11, x64 | [KeyLens 1.1.0 · .exe](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.0) | Nhấn Ctrl + Alt + Space |
+| Windows | `%LOCALAPPDATA%\KeyLens\shortcuts.json` và `preferences.json` trong cùng thư mục | `photoshop`, `chrome` |
+| macOS | `~/Library/Application Support/KeyLens/shortcuts.json` | `com.apple.Safari` |
 
-**Windows 1.1.0** · Bấm tiêu đề nhóm để thu gọn. Gõ tên lệnh tiếng Việt có dấu hoặc không dấu, tiếng Anh hay tổ hợp phím vào ô tìm kiếm. Mở bánh răng để chọn giao diện và số cột.
+Nếu chỉnh tệp bên ngoài, chọn **Tải lại**, xem kỹ thay đổi rồi mới lưu. KeyLens giữ các trường bổ sung như `note`. Bản cài mới không khôi phục được nội dung đã mất trước đó. Trên Mac, lần chạy đầu có thể sao chép dữ liệu MyKeyClu khi chưa có dữ liệu tương ứng của KeyLens. Trên Windows, có thể nhập thủ công tệp cũ từ `%APPDATA%\KeyLens\shortcuts.json`.
 
-![KeyLens trên Windows với phím mặc định của Photoshop](docs/windows-dark.png)
+## Mã nguồn và kiểm thử
 
-**Windows** · [Mã nguồn và hướng dẫn cài đặt trên nhánh Windows](https://github.com/lekkmphi/KeyLens/tree/feature/windows-port/windows). The per-user installer bundles the .NET runtime. The Windows edition uses a registered hotkey and a system tray icon. It includes offline reference shortcuts for apps with incomplete menus. Both installers are unsigned. Check the SHA-256 file on each release page.
+| Nền tảng | Mã nguồn | Dựng bộ cài |
+| --- | --- | --- |
+| macOS | [Nhánh main](https://github.com/lekkmphi/KeyLens/tree/main) · Swift, AppKit, SwiftUI | `./Scripts/package_macos.sh` |
+| Windows | [Nhánh feature/windows-port](https://github.com/lekkmphi/KeyLens/tree/feature/windows-port/windows) · .NET 10, WPF | `./windows/build.ps1` trên Windows |
 
-**Photoshop trên Windows** · Bản 1.1.0 phân biệt phím đọc từ menu và 105 phím mặc định có tên tiếng Việt. Nếu đã đổi phím, hãy [mở bảng phím xuất từ Photoshop](https://github.com/lekkmphi/KeyLens/blob/feature/windows-port/windows/README.md#photoshop).
+[Kiểm thử và đóng gói](docs/KIEM-THU.md) · [Báo cáo rà soát macOS và các lỗi còn mở](docs/RA-SOAT-MA-NGUON.md) · [Hướng dẫn Windows](https://github.com/lekkmphi/KeyLens/blob/feature/windows-port/windows/README.md)
 
-**macOS** · The following instructions and review documents cover the Swift app. It uses AppKit, SwiftUI and Apple system APIs. The Swift package has no dependencies.
+## English quick start
 
-**Tài liệu tiếng Việt** · [Rà soát mã nguồn và các lỗi còn mở](docs/RA-SOAT-MA-NGUON.md) · [Quyền riêng tư](PRIVACY.md) · [Kiểm thử và đóng gói](docs/KIEM-THU.md)
+**Windows 10 22H2 or 11 x64** — Download the [EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe) and [checksum](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe.sha256). Verify the download with the PowerShell command above. Quit the previous version, run the installer, then launch KeyLens from Start. Press **Ctrl + Alt + Space** over the target app. Search by command or key combination. Hover to check the source. Only **Menu · Double-click** can invoke a command.
 
-## Cài đặt trên macOS
+**macOS 13 or later** — Download the [universal PKG](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg) and [checksum](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg.sha256). Verify with the Terminal command above. Quit KeyLens, install the package, then enable Accessibility. Double-tap ⌘ and hold the second press. Both installers are unsigned. The Mac package is not notarized.
 
-Tải [KeyLens 1.0.2 cho macOS](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg) và [tệp kiểm tra SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg.sha256) vào cùng thư mục. Bộ cài dùng chung cho Mac Intel và Apple Silicon, yêu cầu macOS 13 trở lên.
-
-1. Trong thư mục tải về, chạy `shasum -a 256 -c KeyLens-1.0.2-macOS-universal.pkg.sha256`. Chỉ tiếp tục nếu kết quả là `OK`.
-2. Thoát KeyLens nếu đang chạy. Mở tệp `.pkg` và làm theo hướng dẫn của Trình cài đặt. Gói đặt ứng dụng ở `/Applications/KeyLens.app`.
-3. Mở KeyLens từ thư mục Ứng dụng và cấp quyền Trợ năng nếu macOS yêu cầu. Nếu đang dùng bản tự dựng ở vị trí khác, chỉ mở một bản cùng lúc.
-
-Gói cài đặt chưa có chữ ký Developer ID Installer và chưa được Apple công chứng. macOS có thể chặn mở gói. Có thể tự dựng từ mã nguồn theo hướng dẫn dưới đây. Không cần tắt tính năng bảo vệ của hệ thống.
-
-**Editing the library in 1.0.1** — KeyLens preserves extra fields in UTF-8 JSON objects. If the file changes outside the app, use **Reload**, review the new content, then retry. Remove custom shortcuts in the app if you also want their hidden and bookmark references removed.
+The following development and usage notes cover the macOS edition.
 
 ## Build and launch
 
@@ -46,7 +108,7 @@ open ./KeyLens.app
 
 The script builds an optimized executable for the current Mac, draws the icon locally, assembles the bundle, signs it ad hoc, and verifies the signature. Quit any running copy before rebuilding. For a stable installation, move the app to Applications before granting permissions or enabling login at startup. A rebuild or move may require granting Accessibility again. To use an existing local signing identity, set `CODE_SIGN_IDENTITY` when running the script. The app is not notarized.
 
-1. Open the **⌘** menu bar icon and choose **Settings → General**. Settings opens automatically if Accessibility is missing.
+1. Open the **keyboard and magnifying glass** menu bar icon and choose **Settings → General**. Settings opens automatically if Accessibility is missing.
 2. Select **Open System Settings** and enable KeyLens under **Privacy & Security → Accessibility**. macOS controls this permission. If the app is missing, add the built bundle with the **+** button. If necessary, quit and reopen the app.
 3. Switch to an app such as TextEdit. Tap **⌘** twice within 0.45 seconds and hold the second press for 0.2 seconds. Release to close.
 
@@ -59,14 +121,6 @@ The script builds an optimized executable for the current Mac, draws the icon lo
 - Use **Scan again** to bypass the short-lived cache. **Export to Markdown** writes the visible set of shortcuts, including custom entries and collapsed groups, once per command. Hidden rows are excluded. Choose a local destination.
 - **Appearance** controls the theme, font size, column count and alternating row colors. The number of columns adapts to the available screen width.
 - Choose English or Tiếng Việt in **General**. With Tiếng Việt selected, a built-in offline dictionary translates known English menu groups, commands and submenu paths. Hover over a translated row to see its original name. Bookmarks, hidden rows and Markdown exports follow the same choice. English displays the original menu text. Unknown labels and custom titles are preserved. The selected app, its menu commands and the key combinations are unchanged.
-
-## Tiếng Việt
-
-Trong **Cài đặt chung → Ngôn ngữ**, chọn **Tiếng Việt**. KeyLens dịch tên lệnh ngay trên máy, kể cả khi Chrome dùng tiếng Anh. Ví dụ, **File → New Tab** hiển thị thành **Tệp → Mở thẻ mới**. Rê chuột lên lệnh để xem tên gốc. Các lệnh chưa khớp từ điển hoặc quy tắc dịch và tên phím tắt tự đặt vẫn giữ nguyên.
-
-Khi khởi chạy lần đầu, KeyLens sao chép cài đặt, dấu trang, mục đã ẩn và tệp phím tắt từ MyKeyClu nếu có. Dữ liệu đã có trong KeyLens được giữ nguyên. macOS có thể yêu cầu cấp lại quyền **Trợ năng** cho KeyLens. Nếu muốn mở ứng dụng khi đăng nhập, hãy kiểm tra tùy chọn này trong **Cài đặt chung**.
-
-Từ bản 1.0.1, KeyLens giữ trường bổ sung như `note` khi lưu JSON UTF-8. Nếu tệp đã thay đổi bên ngoài, hãy chọn **Phím tắt của tôi → Tải lại**, xem nội dung mới rồi thử lại thao tác vừa bị chặn. Khi nhiều bản ghi trùng cùng một phím tắt, KeyLens yêu cầu kiểm tra tệp trước khi xóa.
 - **Ignored Apps** accepts an application bundle or an identifier. Launch at login is optional and uses `SMAppService.mainApp`. macOS may request approval in Login Items.
 
 ## Custom shortcuts
