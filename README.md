@@ -1,15 +1,21 @@
 # KeyLens
 
+![Biểu tượng bàn phím và kính lúp](docs/keylens.png)
+
 KeyLens is an offline shortcut viewer for macOS and Windows. Both editions include English and Vietnamese labels.
 
 | Hệ điều hành | Tải bộ cài | Mở bảng phím tắt |
 | --- | --- | --- |
-| macOS 13+, Intel và Apple Silicon | [KeyLens 1.0.1 · .pkg](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.1) | Nhấn ⌘ hai lần và giữ lần thứ hai |
-| Windows 10 22H2 hoặc 11, x64 | [KeyLens 1.0.2 · .exe](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.0.2) | Nhấn Ctrl + Alt + Space |
+| macOS 13+, Intel và Apple Silicon | [KeyLens 1.0.2 · .pkg](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.2) | Nhấn ⌘ hai lần và giữ lần thứ hai |
+| Windows 10 22H2 hoặc 11, x64 | [KeyLens 1.1.0 · .exe](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.0) | Nhấn Ctrl + Alt + Space |
+
+**Windows 1.1.0** · Bấm tiêu đề nhóm để thu gọn. Gõ tên lệnh tiếng Việt có dấu hoặc không dấu, tiếng Anh hay tổ hợp phím vào ô tìm kiếm. Mở bánh răng để chọn giao diện và số cột.
+
+![KeyLens trên Windows với phím mặc định của Photoshop](docs/windows-dark.png)
 
 **Windows** · [Mã nguồn và hướng dẫn cài đặt trên nhánh Windows](https://github.com/lekkmphi/KeyLens/tree/feature/windows-port/windows). The per-user installer bundles the .NET runtime. The Windows edition uses a registered hotkey and a system tray icon. It includes offline reference shortcuts for apps with incomplete menus. Both installers are unsigned. Check the SHA-256 file on each release page.
 
-**Photoshop trên Windows** · Bản 1.0.2 phân biệt phím đọc từ menu và 105 phím mặc định có tên tiếng Việt. Nếu đã đổi phím, hãy [mở bảng phím xuất từ Photoshop](https://github.com/lekkmphi/KeyLens/blob/feature/windows-port/windows/README.md#photoshop).
+**Photoshop trên Windows** · Bản 1.1.0 phân biệt phím đọc từ menu và 105 phím mặc định có tên tiếng Việt. Nếu đã đổi phím, hãy [mở bảng phím xuất từ Photoshop](https://github.com/lekkmphi/KeyLens/blob/feature/windows-port/windows/README.md#photoshop).
 
 **macOS** · The following instructions and review documents cover the Swift app. It uses AppKit, SwiftUI and Apple system APIs. The Swift package has no dependencies.
 
@@ -17,9 +23,9 @@ KeyLens is an offline shortcut viewer for macOS and Windows. Both editions inclu
 
 ## Cài đặt trên macOS
 
-Tải [KeyLens 1.0.1 cho macOS](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.1/KeyLens-1.0.1-macOS-universal.pkg) và [tệp kiểm tra SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.1/KeyLens-1.0.1-macOS-universal.pkg.sha256) vào cùng thư mục. Bộ cài dùng chung cho Mac Intel và Apple Silicon, yêu cầu macOS 13 trở lên.
+Tải [KeyLens 1.0.2 cho macOS](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg) và [tệp kiểm tra SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg.sha256) vào cùng thư mục. Bộ cài dùng chung cho Mac Intel và Apple Silicon, yêu cầu macOS 13 trở lên.
 
-1. Trong thư mục tải về, chạy `shasum -a 256 -c KeyLens-1.0.1-macOS-universal.pkg.sha256`. Chỉ tiếp tục nếu kết quả là `OK`.
+1. Trong thư mục tải về, chạy `shasum -a 256 -c KeyLens-1.0.2-macOS-universal.pkg.sha256`. Chỉ tiếp tục nếu kết quả là `OK`.
 2. Thoát KeyLens nếu đang chạy. Mở tệp `.pkg` và làm theo hướng dẫn của Trình cài đặt. Gói đặt ứng dụng ở `/Applications/KeyLens.app`.
 3. Mở KeyLens từ thư mục Ứng dụng và cấp quyền Trợ năng nếu macOS yêu cầu. Nếu đang dùng bản tự dựng ở vị trí khác, chỉ mở một bản cùng lúc.
 
@@ -29,7 +35,7 @@ Gói cài đặt chưa có chữ ký Developer ID Installer và chưa được A
 
 ## Build and launch
 
-The [universal installer](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.1) installs KeyLens in Applications on Intel and Apple Silicon Macs. The package is unsigned and not notarized. To reproduce the installer locally, run `./Scripts/package_macos.sh`. The package and its checksum are written to `dist/`. This does not replace a running development build.
+The [universal installer](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.2) installs KeyLens in Applications on Intel and Apple Silicon Macs. The package is unsigned and not notarized. To reproduce the installer locally, run `./Scripts/package_macos.sh`. The package and its checksum are written to `dist/`. This does not replace a running development build.
 
 Use a Mac with Xcode 15 or later or the equivalent Command Line Tools, including Swift 5.9 or later. With the toolchain already installed, the build works offline.
 
