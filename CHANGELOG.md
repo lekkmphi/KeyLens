@@ -2,6 +2,20 @@
 
 Mỗi nền tảng có số phiên bản riêng. Chọn bộ cài theo hệ điều hành. Xem [hướng dẫn nâng cấp và kiểm tra SHA-256](README.md#cài-đặt-và-nâng-cấp) trước khi mở tệp.
 
+## Windows 1.1.1 · 28/12/2026
+
+[Tải bộ cài x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe) · [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe.sha256) · [Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.1) · [Kiểm thử Windows](https://github.com/lekkmphi/KeyLens/actions/runs/52274232658)
+
+- Mặc định bảng vẫn mở sau khi thả Ctrl + Alt + Space. Nhấn Esc hoặc nhấp × để đóng.
+- Trong **Cài đặt chung → Đóng bảng**, chọn **Thả Ctrl hoặc Alt** rồi **Áp dụng và đóng** để dùng chế độ giữ phím từ lần tiếp theo. Chỉ thả Space vẫn giữ bảng mở. Mở từ khay hệ thống luôn ghim bảng.
+
+## macOS 1.1.0 · 28/12/2026
+
+[Tải bộ cài Intel và Apple Silicon](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.0/KeyLens-1.1.0-macOS-universal.pkg) · [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.0/KeyLens-1.1.0-macOS-universal.pkg.sha256) · [Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/v1.1.0)
+
+- Cả hai cách gọi bằng ⌘ mặc định giữ bảng mở cho đến khi nhấn Esc. Chọn **Cài đặt chung → Đóng bảng → Thả phím ⌘** để trở về cách cũ.
+- Nếu Esc đang bận, bảng vẫn hiển thị và có thể đóng bằng nút ×. Secure Input vẫn được ưu tiên.
+
 ## Windows 1.1.0 · 28/12/2026
 
 [Tải bộ cài x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe) · [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe.sha256) · [Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.0) · [Kiểm thử Windows](https://github.com/lekkmphi/KeyLens/actions/runs/52271870108)

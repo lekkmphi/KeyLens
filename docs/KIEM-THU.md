@@ -6,26 +6,34 @@
 
 | Bộ cài | Kích thước (byte) | SHA-256 |
 | --- | ---: | --- |
-| [Windows 1.1.0 x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe) | 66.115.417 | `08ccfde3ced0d78f6d97e9389fc237b95944eb27d52e326a7f063bbd86bdcab6` |
-| [macOS 1.0.2 Universal](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg) | 1.735.789 | `d390e20e80578a9eb91dc40c51e827a3965dcdf4fd9a8902ae744df42295b8c1` |
+| [Windows 1.1.1 x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe) | 66.116.278 | `181ccb24634e15caa20cd867efab36a4f2b18ba5df4ff713fb4f9ae874e06427` |
+| [macOS 1.1.0 Universal](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.0/KeyLens-1.1.0-macOS-universal.pkg) | 1.743.517 | `9ab7ca377a852b08e21d8067df85224e9fb08063a52bb843d5ef7a030de14ab7` |
 
 Xem [cách kiểm tra trên từng hệ điều hành](../README.md#cài-đặt-và-nâng-cấp) và [lịch sử thay đổi](../CHANGELOG.md).
 
-## Windows 1.1.0
+## Windows 1.1.1
 
-[GitHub Actions lượt 52271870108](https://github.com/lekkmphi/KeyLens/actions/runs/52271870108) đã dựng bản x64 từ [mã phát hành](https://github.com/lekkmphi/KeyLens/tree/windows-v1.1.0/windows), cài vào thư mục tạm, chạy `--self-test` trên bản đã cài và gỡ thành công.
+[GitHub Actions lượt 52274232658](https://github.com/lekkmphi/KeyLens/actions/runs/52274232658) đã dựng bản x64 từ [mã phát hành](https://github.com/lekkmphi/KeyLens/tree/windows-v1.1.1/windows), cài vào thư mục tạm, chạy `--self-test` trên bản đã cài và gỡ thành công.
 
-- [Checks.cs](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/Checks.cs) tạo menu Win32 nhiều cấp, thử phím nằm trong nhãn lệnh, kiểm tra dữ liệu mặc định khi thiếu menu, đọc HTML mẫu và giữ trường JSON bổ sung.
-- Kiểm tra tìm kiếm không dấu, tổ hợp phím chứa dấu cộng, nhóm thu gọn, ghim và đóng bảng, xóa nội dung tìm kiếm khi đóng, lưu cài đặt và tải lại.
+- [Checks.cs](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/Checks.cs) tạo menu Win32 nhiều cấp, thử phím nằm trong nhãn lệnh, kiểm tra dữ liệu mặc định khi thiếu menu, đọc HTML mẫu và giữ trường JSON bổ sung.
+- Kiểm tra tìm kiếm không dấu, tổ hợp phím chứa dấu cộng, nhóm thu gọn, ghim và đóng bảng, mô phỏng nhả Ctrl và Alt riêng lẻ, lưu lựa chọn, xóa nội dung tìm kiếm khi đóng, lưu cài đặt và tải lại.
 - Đã xem ảnh giao diện kết xuất từ cửa sổ thử. Chưa thử trực tiếp trên Photoshop, chưa xác nhận tương tác khay hệ thống hoặc nhiều màn hình trên mọi cấu hình Windows.
 
-Để dựng lại, dùng bản sao mới của nhánh `feature/windows-port` trên Windows với .NET 10 SDK, PowerShell và Inno Setup 6. Chạy `./windows/build.ps1` từ thư mục gốc. Bộ cài và tệp kiểm tra nằm trong `artifacts/installer`. Xem [quy trình tự động](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/.github/workflows/windows.yml).
+Để dựng lại, dùng bản sao mới của nhánh `feature/windows-port` trên Windows với .NET 10 SDK, PowerShell và Inno Setup 6. Chạy `./windows/build.ps1` từ thư mục gốc. Bộ cài và tệp kiểm tra nằm trong `artifacts/installer`. Xem [quy trình tự động](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/.github/workflows/windows.yml).
 
-## macOS 1.0.2
+## macOS 1.1.0
 
-Đạt 24/24 bài kiểm thử trên Apple Silicon. Tập lệnh [package_macos.sh](../Scripts/package_macos.sh) đã dựng cho Intel và Apple Silicon, kiểm tra chữ ký ad hoc của ứng dụng và đối chiếu tệp thực thi trong gói sau khi giải nén. Chưa chạy trực tiếp trên máy Intel hay macOS 13. Gói chưa được Apple công chứng.
+Đạt 26/26 bài kiểm thử trên Apple Silicon. Hai bài bổ sung kiểm tra mặc định Esc, lưu tùy chọn, tự ghim, hủy đăng ký và trường hợp Esc đang bận bằng đối tượng mô phỏng. Tập lệnh [package_macos.sh](../Scripts/package_macos.sh) đã dựng cho Intel và Apple Silicon, kiểm tra chữ ký ad hoc của ứng dụng và đối chiếu tệp thực thi trong gói sau khi giải nén. Chưa chạy trực tiếp trên máy Intel hay macOS 13. Gói chưa được Apple công chứng.
 
-Chạy `./Scripts/package_macos.sh` trên Mac để tạo tệp PKG và mã SHA-256 trong `dist/`. Xem [mã nguồn macOS 1.0.2](https://github.com/lekkmphi/KeyLens/tree/v1.0.2).
+Chạy `./Scripts/package_macos.sh` trên Mac để tạo tệp PKG và mã SHA-256 trong `dist/`. Xem [mã nguồn macOS 1.1.0](https://github.com/lekkmphi/KeyLens/tree/v1.1.0).
+
+### Kiểm tra thủ công hai cách đóng
+
+1. Mở bảng bằng phím trên từng nền tảng. Thả toàn bộ phím sau khi thấy bảng. Bảng cần giữ nguyên đến khi nhấn Esc hoặc nhấp nút đóng.
+2. Đổi **Đóng bảng** sang chế độ thả phím và mở lại. Thả ⌘ trên Mac hoặc một trong hai phím Ctrl và Alt trên Windows. Kiểm tra cả thao tác ghim trước khi thả.
+3. Khởi động lại ứng dụng để kiểm tra lựa chọn đã lưu. Khi KeyLens đóng bảng, kiểm tra Esc hoạt động lại trong ứng dụng đang dùng.
+
+Các bài tự động dùng trạng thái phím mô phỏng. Chưa xác nhận toàn bộ tổ hợp trên bàn phím thật.
 
 ## Lịch sử kiểm thử macOS
 
@@ -93,9 +101,9 @@ Dùng tài liệu trống và dữ liệu mẫu. Không đưa mật khẩu, tên
 | Tình huống | Thao tác | Kết quả cần thấy |
 | --- | --- | --- |
 | Quyền Trợ năng | Khởi chạy lần đầu, quan sát trước và sau khi cấp quyền | Trạng thái đúng, thao tác kích hoạt hoạt động sau khi cấp quyền |
-| Hủy kích hoạt | Nhấn hai lần rồi giữ ⌘ trong TextEdit. Thử thêm Shift, phím thường hoặc nhấp bên ngoài | Bảng đóng và không tự mở lại khi chỉ thả Shift |
-| Giữ một lần | Thử lần lượt 1,0, 1,5 và 2,0 giây | Hiện khi đạt độ trễ và đóng khi thả ⌘ |
-| Ghim và Esc | Ghim, thả ⌘, chuyển ứng dụng rồi nhấn Esc | Đóng đúng bảng. Esc trở về ứng dụng sau khi đóng |
+| Hủy kích hoạt | Trong chế độ Thả phím ⌘, nhấn hai lần rồi giữ ⌘ trong TextEdit. Thử thêm Shift, phím thường hoặc nhấp bên ngoài | Bảng đóng và không tự mở lại khi chỉ thả Shift |
+| Giữ một lần | Thử lần lượt 1,0, 1,5 và 2,0 giây | Hiện khi đạt độ trễ và đóng theo chế độ đã chọn |
+| Ghim và Esc | Dùng chế độ Nhấn Esc, thả ⌘, chuyển ứng dụng rồi nhấn Esc | Đóng đúng bảng. Esc trở về ứng dụng sau khi đóng |
 | Secure Input | Dùng tùy chọn nhập bảo mật của Terminal trong phiên thử, không gõ dữ liệu nhạy cảm | Bảng ghim đóng, không kích hoạt lại đến khi chế độ bảo mật tắt |
 | Thực thi lệnh | Chọn lệnh tạo tài liệu mới trong TextEdit. Thử lại từ bảng đã ghim khi ứng dụng khác ở phía trước | Chỉ thực hiện khi đúng ứng dụng và lệnh còn hợp lệ |
 | Dấu trang lớn | Mở trình duyệt với dữ liệu mẫu và quét lại | Có giới hạn quét, kết quả thiếu cần được báo. Xem KL-04 |

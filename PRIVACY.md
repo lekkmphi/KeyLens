@@ -1,12 +1,13 @@
 # Quyền riêng tư của KeyLens
 
-KeyLens cho **macOS 1.0.2** và **Windows 1.1.0** tra cứu phím tắt và dịch tên lệnh trên máy. Ứng dụng không có dịch vụ máy chủ, phân tích hành vi hay trình tải cập nhật. Người dùng chủ động tải bộ cài từ GitHub. Nội dung dưới đây mô tả mã nguồn và hành vi đã kiểm tra, chưa bao gồm đo lưu lượng trên từng cấu hình.
+KeyLens cho **macOS 1.1.0** và **Windows 1.1.1** tra cứu phím tắt và dịch tên lệnh trên máy. Ứng dụng không có dịch vụ máy chủ, phân tích hành vi hay trình tải cập nhật. Người dùng chủ động tải bộ cài từ GitHub. Nội dung dưới đây mô tả mã nguồn và hành vi đã kiểm tra, chưa bao gồm đo lưu lượng trên từng cấu hình.
 
 ## Windows
 
 | Hoạt động | Dữ liệu và thời gian lưu |
 | --- | --- |
 | Kích hoạt và quét | Windows chuyển tổ hợp đã đăng ký `Ctrl + Alt + Space` tới KeyLens. Ứng dụng nhận biết cửa sổ trước qua mã cửa sổ, mã tiến trình và tên tiến trình. Bộ quét đọc lệnh từ menu Win32 và UI Automation, không theo dõi nội dung gõ ở ứng dụng khác. |
+| Đóng bảng | Khi chọn thả phím, KeyLens chỉ kiểm tra trạng thái Ctrl và Alt trong thời gian chờ đóng. Không thăm dò phím Space hoặc ký tự. Khi bảng đã ghim mất tiêu điểm, KeyLens tạm đăng ký Esc để đóng bảng. Đăng ký được gỡ khi bảng có tiêu điểm, đóng hoặc mở hộp thoại. |
 | Tìm kiếm trong bảng | Ô tìm kiếm dùng nội dung người dùng nhập vào chính KeyLens để lọc tại chỗ. Đóng bảng sẽ xóa ô này. KeyLens không ghi lịch sử tìm kiếm vào thư viện hay tùy chọn. |
 | Tệp Photoshop | Chỉ đọc bảng HTML người dùng chủ động chọn. Ứng dụng phân tích văn bản trong bảng và không thực thi HTML. Các lệnh nằm trong bộ nhớ đến khi chọn lại mặc định, thay tệp hoặc thoát KeyLens. Dấu trang, mục ẩn và tệp xuất có thể giữ tên lệnh sau khi kết thúc phiên. |
 | Tùy chọn và thư viện | `%LOCALAPPDATA%\KeyLens\preferences.json` lưu tùy chọn, các ứng dụng bỏ qua, định danh dấu trang và mục ẩn. `%LOCALAPPDATA%\KeyLens\shortcuts.json` lưu phím cá nhân và các trường bổ sung. Việc xóa một dòng trong thư viện có thể để lại định danh trong tùy chọn. |
@@ -14,7 +15,7 @@ KeyLens cho **macOS 1.0.2** và **Windows 1.1.0** tra cứu phím tắt và dị
 
 Thoát KeyLens từ khay hệ thống trước khi sao lưu. Trình gỡ Windows để lại thư viện và tùy chọn trong thư mục dữ liệu. Bản cũ ở `%APPDATA%\KeyLens` cũng có thể còn trên máy. Không đưa các tệp này lên GitHub khi báo lỗi.
 
-Xem [giao diện và tìm kiếm](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/PanelWindow.xaml.cs), [bộ quét](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/Scanner.cs), [tệp Photoshop](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/PhotoshopSummary.cs) và [thư viện Windows](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.0/windows/KeyLens/Library.cs).
+Xem [giao diện và tìm kiếm](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/PanelWindow.xaml.cs), [bộ quét](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/Scanner.cs), [tệp Photoshop](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/PhotoshopSummary.cs) và [thư viện Windows](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.1/windows/KeyLens/Library.cs).
 
 ## macOS
 
@@ -26,7 +27,7 @@ Xem [giao diện và tìm kiếm](https://github.com/lekkmphi/KeyLens/blob/windo
 | Hủy khi gõ | Khoảng thời gian từ lần nhấn hoặc thả phím gần nhất do Quartz cung cấp | Không nhận tên phím, mã phím hay chuỗi ký tự đã gõ qua cơ chế này |
 | Quét lệnh | Tên ứng dụng, mã gói, PID, biểu tượng, cây menu, tên lệnh, phím tắt và trạng thái | Quyền Trợ năng có phạm vi rộng. Mã quét bắt đầu ở thanh menu và không truy vấn giá trị trường nhập |
 | Thực hiện lệnh | Tham chiếu phần tử menu và dữ liệu cần để đối chiếu lệnh đã chọn | Dùng hành động nhấn của Trợ năng. Không mô phỏng thao tác gõ cho phím tự tạo |
-| Đóng bảng đã ghim | Phím nóng Esc do hệ thống chuyển tới KeyLens | Chỉ đăng ký trong lúc ghim, có thể xung đột với ứng dụng khác |
+| Đóng bảng đã ghim | Phím nóng Esc do hệ thống chuyển tới KeyLens | Mặc định tự ghim sau khi kích hoạt. Chỉ đăng ký trong lúc ghim và gỡ khi đóng. Nếu Esc đang bận, dùng nút × |
 
 Khi macOS báo Secure Input, ứng dụng chặn kích hoạt và yêu cầu dừng quét hoặc đóng bảng ở lần kiểm tra tiếp theo. Tính năng này phụ thuộc vào tín hiệu của hệ điều hành. KeyLens không đọc nội dung trường mật khẩu để tự xác định trạng thái.
 
