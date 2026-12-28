@@ -52,6 +52,9 @@ internal static class Checks
 
     private static int CheckWindows(Library library)
     {
+        string legal = SettingsDialog.LicenseText();
+        if (!legal.Contains("Copyright (C) 2026 Lekimphi") || !legal.Contains("GPL-3.0-only") ||
+            !legal.Contains("Version 3, 29 June 2007") || !legal.Contains("END OF TERMS AND CONDITIONS")) return 67;
         if (!ShortcutBoard.Caps("Ctrl++").SequenceEqual(new[] { "Ctrl", "+" }) ||
             ShortcutBoard.Columns(650, library.Settings) != 1 ||
             ShortcutBoard.Columns(1150, library.Settings) != 3) return 50;

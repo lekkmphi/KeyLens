@@ -21,6 +21,8 @@ internal partial class SettingsDialog : Window
         InitializeComponent();
         Surface.Apply(this, store.Settings);
         Logo.Source = Surface.Logo;
+        AppVersion.Text = "KeyLens  ·  " + typeof(SettingsDialog).Assembly.GetName().Version?.ToString(3);
+        Legal.Content = T("License · GPLv3", "Giấy phép · GPLv3");
         Title = "KeyLens  ·  " + T("Settings", "Cài đặt");
         CloseButton.ToolTip = T("Close", "Đóng");
         Nav.ItemsSource = new Page[] {
@@ -59,6 +61,39 @@ internal partial class SettingsDialog : Window
         Remove.Content = T("Remove", "Xóa");
         LoadOptions();
         Populate();
+    }
+
+    internal static string LicenseText()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "KeyLens-Legal");
+        return File.ReadAllText(Path.Combine(folder, "NOTICE.txt")) + "\n\n" +
+               File.ReadAllText(Path.Combine(folder, "LICENSE.txt"));
+    }
+
+    private void ShowLicense(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var text = new TextBox
+            {
+                IsReadOnly = true, Text = LicenseText(), TextWrapping = TextWrapping.Wrap,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Padding = new Thickness(16), FontSize = 14
+            };
+            var viewer = new Window
+            {
+                Title = "KeyLens · GPL-3.0-only · Lekimphi", Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Width = Math.Min(680, SystemParameters.WorkArea.Width),
+                Height = Math.Min(540, SystemParameters.WorkArea.Height),
+                Content = text, ShowInTaskbar = false
+            };
+            viewer.ShowDialog();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, T("License files unavailable.", "Không đọc được tệp giấy phép."), "KeyLens");
+        }
     }
 
     private void LoadOptions()

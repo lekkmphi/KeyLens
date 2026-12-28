@@ -1,5 +1,9 @@
 # KeyLens cho Windows
 
+**© 2026 Lekimphi** · [GNU GPL phiên bản 3](../LICENSE) · [Thông báo bản quyền](../NOTICE)
+
+Mở **Cài đặt → Giấy phép · GPLv3** để đọc giấy phép ngoại tuyến. Bộ cài chứa hai tệp `KeyLens-Legal\LICENSE.txt` và `KeyLens-Legal\NOTICE.txt` trong thư mục cài đặt. Các thông báo và giấy phép riêng của .NET được giữ tách biệt.
+
 **[Tải KeyLens 1.1.1 cho Windows x64 · EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe)** · [Tệp SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.1/KeyLens-1.1.1-Windows-x64-Setup.exe.sha256) · [Ghi chú phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.1)
 
 Dùng Windows 10 22H2 hoặc Windows 11 x64. Bộ cài chứa sẵn môi trường chạy .NET. Nếu bạn đang dùng Mac, chọn [bộ cài macOS](../README.md#macos).

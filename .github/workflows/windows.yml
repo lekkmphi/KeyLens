@@ -2,7 +2,7 @@ name: KeyLens Windows installer
 on:
   push:
     branches: [feature/windows-port]
-    paths: ['windows/**', '.github/workflows/windows.yml']
+    paths: ['windows/**', '.github/workflows/windows.yml', 'LICENSE', 'NOTICE']
   workflow_dispatch:
 permissions:
   contents: read
@@ -39,6 +39,13 @@ jobs:
           if ($p.ExitCode) { throw "Install failed with $($p.ExitCode)" }
           $exe = Join-Path $root 'KeyLens.Windows.exe'
           if (!(Test-Path $exe)) { throw 'Application missing' }
+          foreach ($name in @('LICENSE.txt', 'ThirdPartyNotices.txt')) {
+            if (!(Test-Path (Join-Path $root $name))) { throw "Missing .NET notice: $name" }
+          }
+          foreach ($name in @('LICENSE', 'NOTICE')) {
+            $installed = Join-Path $root "KeyLens-Legal/$name.txt"
+            if ((Get-FileHash $name).Hash -ne (Get-FileHash $installed).Hash) { throw "$name mismatch" }
+          }
           $env:KEYLENS_RENDER_TEST = '1'
           $p = Start-Process $exe -ArgumentList '--self-test' -WorkingDirectory $PWD -Wait -PassThru
           if (Test-Path 'check-error.txt') { Get-Content 'check-error.txt' }

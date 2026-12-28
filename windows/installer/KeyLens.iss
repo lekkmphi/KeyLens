@@ -1,11 +1,15 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.1"
+  #define MyAppVersion "1.1.2"
 #endif
 [Setup]
 AppId={{B149122F-4D3B-4D8B-B6B8-9529934B8351}
 AppName=KeyLens
 AppVersion={#MyAppVersion}
-AppPublisher=KeyLens
+AppPublisher=Lekimphi
+AppCopyright=Copyright (C) 2026 Lekimphi
+VersionInfoCompany=Lekimphi
+VersionInfoCopyright=Copyright (C) 2026 Lekimphi
+VersionInfoVersion={#MyAppVersion}
 DefaultDirName={localappdata}\Programs\KeyLens
 DefaultGroupName=KeyLens
 DisableProgramGroupPage=yes

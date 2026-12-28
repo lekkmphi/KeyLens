@@ -61,7 +61,11 @@
        <Image x:Name="Logo" Height="45" Width="45" RenderOptions.BitmapScalingMode="HighQuality"/>
        <TextBlock Text="KeyLens" FontWeight="SemiBold" FontSize="19" Margin="8,0" VerticalAlignment="Center"/>
       </StackPanel>
-      <TextBlock Text="KeyLens  ·  1.1.1" Style="{StaticResource Small}" DockPanel.Dock="Bottom" Margin="12,0"/>
+      <StackPanel DockPanel.Dock="Bottom">
+       <TextBlock x:Name="AppVersion" Style="{StaticResource Small}" Margin="12,0,0,6"/>
+       <TextBlock Text="© 2026 Lekimphi" Style="{StaticResource Small}" Margin="12,0,0,6"/>
+       <Button x:Name="Legal" Click="ShowLicense" HorizontalAlignment="Left" Foreground="{DynamicResource Tone}"/>
+      </StackPanel>
       <ListBox x:Name="Nav" SelectionChanged="PageChanged">
        <ListBox.ItemTemplate>
         <DataTemplate>
