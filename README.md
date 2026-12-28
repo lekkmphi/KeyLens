@@ -1,5 +1,7 @@
 # KeyLens
 
+[![GPL-3.0-only](docs/gpl-3.0.svg)](LICENSE) · Copyright © 2026 Lekimphi
+
 <img src="docs/keylens.png" alt="Kính lúp phóng to phím K trên bàn phím" width="88" align="right">
 
 Tra cứu phím tắt của ứng dụng đang dùng trên **macOS và Windows**. KeyLens dịch tên lệnh sang tiếng Việt ngay trên máy. Bạn có thể đánh dấu lệnh hay quên, ẩn lệnh đã thuộc và xuất danh sách ra Markdown.
@@ -86,6 +88,12 @@ Trong **Phím tắt của tôi**, bạn có thể thêm thủ công hoặc nhậ
 | macOS | `~/Library/Application Support/KeyLens/shortcuts.json` | `com.apple.Safari` |
 
 Nếu chỉnh tệp bên ngoài, chọn **Tải lại**, xem kỹ thay đổi rồi mới lưu. KeyLens giữ các trường bổ sung như `note`. Bản cài mới không khôi phục được nội dung đã mất trước đó. Trên Mac, lần chạy đầu có thể sao chép dữ liệu MyKeyClu khi chưa có dữ liệu tương ứng của KeyLens. Trên Windows, có thể nhập thủ công tệp cũ từ `%APPDATA%\KeyLens\shortcuts.json`.
+
+## Giấy phép
+
+**Copyright © 2026 Lekimphi.** Mã nguồn và tài nguyên gốc của KeyLens được phát hành theo [GNU General Public License phiên bản 3](LICENSE) (`GPL-3.0-only`). Bạn có thể sử dụng, sửa đổi và phân phối lại theo các điều khoản của GPLv3. Khi phân phối bản đã sửa, hãy giữ thông báo bản quyền, ghi rõ thay đổi và thực hiện nghĩa vụ cung cấp mã nguồn tương ứng theo giấy phép.
+
+KeyLens is licensed under GNU GPL version 3 only, without warranty. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Third-party components retain their own licenses. Each [release](https://github.com/lekkmphi/KeyLens/releases) provides the corresponding source code and build scripts for its platform and tag.
 
 ## Mã nguồn và kiểm thử
 
