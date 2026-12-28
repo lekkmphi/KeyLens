@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Windows.Automation;
 
 namespace KeyLens;
 
@@ -35,14 +34,37 @@ internal sealed record Target(nint Window, int Pid, string App)
 
 internal static class Catalog
 {
-    public static List<Entry> Combine(string app, IEnumerable<Entry> detected, Library library)
+    public static List<Entry> Combine(string app, IEnumerable<Entry> detected, Library library,
+                                      IReadOnlyList<Entry>? photoshopFile = null)
     {
-        var output = detected.ToList();
-        var found = output.Select(r => r.Keys.Replace(" ", "")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Prefer the invokable UI Automation record when Win32 exposes the same command.
+        static (string, string) Binding(Entry e) => (ShortcutText.Command(e.Title), ShortcutText.Chord(e.Keys));
+        var output = detected.GroupBy(Binding)
+            .Select(group => group.FirstOrDefault(e => e.Run != null) ?? group.First()).ToList();
+        var found = output.Select(r => ShortcutText.Chord(r.Keys)).ToHashSet();
+        var custom = library.Custom.Where(c => c.App.Equals(app, StringComparison.OrdinalIgnoreCase))
+            .Select(c => c.AsRow()).ToList();
+        bool photoshop = Photoshop.Matches(app);
+        if (photoshop)
+        {
+            var scanned = output.Select(Binding).ToHashSet();
+            var commands = output.Select(e => ShortcutText.Command(e.Title)).ToHashSet();
+            foreach (var item in custom)
+            {
+                found.Add(ShortcutText.Chord(item.Keys));
+                commands.Add(ShortcutText.Command(item.Title));
+            }
+            // A user-selected summary replaces defaults, including unassigned shortcuts.
+            foreach (var item in photoshopFile ?? Photoshop.Defaults)
+                if (!commands.Contains(ShortcutText.Command(item.Title)) && !found.Contains(ShortcutText.Chord(item.Keys)))
+                    output.Add(item);
+            found.UnionWith(output.Select(e => ShortcutText.Chord(e.Keys)));
+            output.AddRange(custom.Where(e => !scanned.Contains(Binding(e))));
+        }
         void Add(string section, params (string, string)[] rows)
         {
             foreach (var (label, keys) in rows)
-                if (found.Add(keys)) output.Add(new Entry(section, label, keys));
+                if (found.Add(ShortcutText.Chord(keys))) output.Add(new Entry(section, label, keys));
         }
         if (app is "chrome" or "msedge" or "firefox" or "brave" or "opera" or "vivaldi")
         {
@@ -69,75 +91,7 @@ internal static class Catalog
             ("Open Task Manager", "Ctrl+Shift+Esc"), ("Take a screenshot", "Win+Shift+S"),
             ("Snap left", "Win+Left"), ("Snap right", "Win+Right"), ("Clipboard history", "Win+V"),
             ("Lock computer", "Win+L"), ("Run dialog", "Win+R"), ("New virtual desktop", "Win+Ctrl+D"));
-        output.AddRange(library.Custom.Where(c => c.App.Equals(app, StringComparison.OrdinalIgnoreCase)).Select(c => c.AsRow()));
+        if (!photoshop) output.AddRange(custom);
         return output.DistinctBy(e => e.Id(app)).Where(e => !library.Settings.Hidden.Contains(e.Id(app))).ToList();
-    }
-}
-
-// Keep UI Automation on an MTA worker. Only read names and accelerators of menu items.
-// A blocked provider can occupy at most one worker; the built-in list stays available.
-internal static class Scanner
-{
-    private static int busy;
-    public static async Task<List<Entry>> Read(Target target)
-    {
-        if (Interlocked.Exchange(ref busy, 1) != 0) return [];
-        var work = Task.Run(() =>
-        {
-            var result = new List<Entry>();
-            try
-            {
-                var walker = TreeWalker.ControlViewWalker;
-                var clock = Stopwatch.StartNew();
-                int remaining = 650;
-                bool Expired() => remaining <= 0 || clock.ElapsedMilliseconds > 2000 || !target.Alive;
-                void Visit(AutomationElement parent, int depth, bool inBar, string group, string path)
-                {
-                    if (depth > 9 || Expired()) return;
-                    var node = walker.GetFirstChild(parent);
-                    for (int i = 0; node != null && i < 100 && !Expired(); i++, node = walker.GetNextSibling(node))
-                    {
-                        remaining--;
-                        var type = node.Current.ControlType;
-                        if (type == ControlType.MenuBar || (inBar && type == ControlType.Menu))
-                            Visit(node, depth + 1, true, group, path);
-                        else if (!inBar && depth < 3 && (type == ControlType.Pane || type == ControlType.TitleBar || type == ControlType.ToolBar))
-                            Visit(node, depth + 1, false, "", "");
-                        else if (inBar && type == ControlType.MenuItem)
-                        {
-                            var menu = node;
-                            var label = menu.Current.Name.Trim();
-                            if (label.Length == 0 || label.Length > 240) continue;
-                            string keys = menu.Current.AcceleratorKey.Trim();
-                            string title = path.Length == 0 ? label : path + " › " + label;
-                            if (keys.Length is > 0 and <= 64)
-                            {
-                                Action? run = null;
-                                if (menu.Current.IsEnabled && menu.TryGetCurrentPattern(InvokePattern.Pattern, out _))
-                                    run = () => Invoke(target, menu, label, keys);
-                                result.Add(new Entry(group.Length > 0 ? group : "Menu", title, keys, run));
-                            }
-                            if (label.ToLowerInvariant() is "history" or "bookmarks" or "favorites" or "dấu trang" or "lịch sử") continue;
-                            Visit(menu, depth + 1, true, group.Length == 0 ? label : group, group.Length == 0 ? "" : title);
-                        }
-                    }
-                }
-                if (target.Alive) Visit(AutomationElement.FromHandle(target.Window), 0, false, "", "");
-            }
-            catch (Exception) { /* Providers may disappear while their menus are read. */ }
-            finally { Interlocked.Exchange(ref busy, 0); }
-            return result;
-        });
-        if (await Task.WhenAny(work, Task.Delay(2300)) != work) return [];
-        return await work;
-    }
-
-    private static void Invoke(Target target, AutomationElement element, string name, string keys)
-    {
-        if (!target.Current || element.Current.ProcessId != target.Pid || !element.Current.IsEnabled ||
-            element.Current.Name.Trim() != name || element.Current.AcceleratorKey.Trim() != keys ||
-            !element.TryGetCurrentPattern(InvokePattern.Pattern, out var pattern) || !target.Current)
-            throw new InvalidOperationException();
-        ((InvokePattern)pattern).Invoke();
     }
 }

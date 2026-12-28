@@ -9,9 +9,10 @@ dotnet publish windows/KeyLens/KeyLens.csproj -c Release -r win-x64 --self-conta
 if ($LASTEXITCODE) { throw 'Publish failed' }
 $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
 if (!(Test-Path $compiler)) { throw 'Install Inno Setup 6 first' }
-& $compiler /Qp windows/installer/KeyLens.iss
+$version = ([xml](Get-Content windows/KeyLens/KeyLens.csproj -Raw)).Project.PropertyGroup.Version
+& $compiler /Qp "/DMyAppVersion=$version" windows/installer/KeyLens.iss
 if ($LASTEXITCODE) { throw 'Setup compilation failed' }
-$setup = Get-Item "$installer/KeyLens-1.0.1-Windows-x64-Setup.exe"
+$setup = Get-Item "$installer/KeyLens-$version-Windows-x64-Setup.exe"
 $hash = (Get-FileHash $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-"$hash  $($setup.Name)" | Set-Content -Encoding ascii "$($setup.FullName).sha256"
+"$hash  $($setup.Name)`n" | Set-Content -NoNewline -Encoding ascii "$($setup.FullName).sha256"
 Write-Host "Created $($setup.Name) $hash"

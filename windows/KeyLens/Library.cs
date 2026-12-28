@@ -11,7 +11,9 @@ using System.Text.Json.Serialization;
 
 namespace KeyLens;
 
-internal sealed record Entry(string Group, string Title, string Keys, Action? Run = null, bool Custom = false)
+internal enum Source { Default, Menu, Custom, PhotoshopFile }
+
+internal sealed record Entry(string Group, string Title, string Keys, Action? Run = null, Source Origin = Source.Default)
 {
     public string Id(string app) => string.Join("\u001f", app, Group, Title, Keys);
 }
@@ -22,7 +24,7 @@ internal sealed record CustomEntry(
     [property: JsonPropertyName("keys")] string Keys)
 {
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extra { get; set; }
-    public Entry AsRow() => new("My Shortcuts", Title, Keys, Custom: true);
+    public Entry AsRow() => new("My Shortcuts", Title, Keys, Origin: Source.Custom);
     public override string ToString() => $"{App}   ·   {Title}   ·   {Keys}";
 }
 
@@ -68,7 +70,7 @@ internal sealed class Library
         }
     }
 
-    private static byte[]? Read(string path)
+    internal static byte[]? Read(string path)
     {
         RequireLocal(path);
         if (!File.Exists(path)) return null;

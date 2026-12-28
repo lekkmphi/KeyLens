@@ -35,8 +35,9 @@ internal sealed class PanelWindow : Form
     private readonly System.Windows.Forms.Timer watch = new() { Interval = 400 };
     private Target? previous, target;
     private List<Entry> scanned = [], visible = [];
+    private readonly Dictionary<string, List<Entry>> summaries = new();
     private int revision;
-    private bool pinned, dialog, exiting, registered;
+    private bool pinned, dialog, exiting, registered, scanning;
     private string T(string en, string vi) => store.T(en, vi);
     private string AppName => target?.App ?? "windows";
     private Entry? Selected => rows.SelectedItems.Count > 0 ? rows.SelectedItems[0].Tag as Entry : null;
@@ -68,8 +69,8 @@ internal sealed class PanelWindow : Form
         status.Font = new Font("Segoe UI", 9);
         rows.Columns.Add("", 400);
         rows.Columns.Add("", 155);
-        rows.Columns.Add("", 140);
-        rows.Resize += (_, _) => rows.Columns[0].Width = Math.Max(180, rows.ClientSize.Width - 315);
+        rows.Columns.Add("", 180);
+        rows.Resize += (_, _) => rows.Columns[0].Width = Math.Max(180, rows.ClientSize.Width - 355);
         rows.ContextMenuStrip = rowMenu;
         rows.DoubleClick += (_, _) => Execute();
         rows.MouseDown += (_, e) =>
@@ -134,11 +135,22 @@ internal sealed class PanelWindow : Form
             tools.Items[1].Text = pinned ? T("Unpin", "Bỏ ghim") : T("Pin", "Ghim");
         });
         tools.Items.Add(T("Export Markdown", "Xuất Markdown"), null, (_, _) => Export());
+        if (Photoshop.Matches(AppName))
+        {
+            var menu = new ToolStripDropDownButton(T("Photoshop shortcuts", "Phím Photoshop"));
+            menu.DropDownItems.Add(T("Open summary (.html)…", "Mở bảng phím (.html)…"), null, (_, _) => OpenSummary());
+            menu.DropDownItems.Add(T("Use defaults", "Dùng phím mặc định"), null, (_, _) =>
+            {
+                summaries.Remove(AppName);
+                Render();
+            });
+            tools.Items.Add(menu);
+        }
         tools.Items.Add(T("Settings", "Cài đặt"), null, (_, _) => Preferences());
         tools.Items.Add(T("Close", "Đóng") + "   Esc", null, (_, _) => Dismiss());
         rows.Columns[0].Text = T("Command", "Lệnh");
         rows.Columns[1].Text = T("Shortcut", "Phím tắt");
-        rows.Columns[2].Text = T("Action", "Thao tác");
+        rows.Columns[2].Text = T("Source / action", "Nguồn / thao tác");
         rows.BackColor = store.Settings.Dark ? Color.FromArgb(30, 43, 48) : Color.White;
         rows.ForeColor = store.Settings.Dark ? Color.WhiteSmoke : Color.FromArgb(24, 43, 48);
         heading.ForeColor = Color.White;
@@ -157,6 +169,7 @@ internal sealed class PanelWindow : Form
         int request = ++revision;
         target = requested;
         scanned = [];
+        scanning = requested != null;
         ApplyLanguage();
         Render();
         if (!Visible)
@@ -169,16 +182,48 @@ internal sealed class PanelWindow : Form
         }
         if (requested == null) return;
         var detected = await Scanner.Read(requested);
-        if (request != revision || IsDisposed || !Visible || !requested.Alive) return;
+        if (request != revision || IsDisposed || !Visible) return;
+        if (!requested.Alive) { Dismiss(); return; }
+        scanning = false;
         scanned = detected;
         Render();
     }
 
     internal int RowCount => rows.Items.Count;
-    private string Title(Entry row) => row.Custom ? row.Title : store.Translate(row.Title);
+    private string Title(Entry row) => row.Origin == Source.Custom ? row.Title : store.Translate(row.Title);
+    private string Origin(Entry row) => row.Origin switch
+    {
+        Source.Menu => row.Run == null ? T("Menu · Reference", "Menu · Tra cứu") : T("Menu · Double-click", "Menu · Nhấp đúp"),
+        Source.Custom => T("My shortcuts", "Cá nhân"),
+        Source.PhotoshopFile => T("Photoshop file", "Tệp Photoshop"),
+        _ => T("Default", "Mặc định")
+    };
+
+    private void OpenSummary()
+    {
+        dialog = true;
+        try
+        {
+            using var panel = new OpenFileDialog
+            {
+                Title = "Photoshop → Edit → Keyboard Shortcuts → Summarize",
+                Filter = "Photoshop (*.html, *.htm)|*.html;*.htm"
+            };
+            if (panel.ShowDialog(this) != DialogResult.OK) return;
+            summaries[AppName] = PhotoshopSummary.Load(panel.FileName);
+            Render();
+        }
+        catch
+        {
+            MessageBox.Show(this, T("Choose a local HTML table exported with Photoshop → Edit → Keyboard Shortcuts → Summarize.",
+                "Hãy chọn bảng HTML trên máy được xuất từ Photoshop → Edit → Keyboard Shortcuts → Summarize."), "KeyLens");
+        }
+        finally { dialog = false; }
+    }
+
     private void Render()
     {
-        visible = Catalog.Combine(AppName, scanned, store);
+        visible = Catalog.Combine(AppName, scanned, store, summaries.GetValueOrDefault(AppName));
         heading.Text = $"KeyLens    /    {AppName}    ·    {visible.Count} " + T("shortcuts", "phím tắt");
         rows.BeginUpdate();
         rows.Items.Clear();
@@ -190,14 +235,19 @@ internal sealed class PanelWindow : Form
             rows.Groups.Add(section);
             foreach (var entry in group)
             {
-                string action = entry.Run == null ? T("Reference", "Tra cứu") : T("Double-click", "Nhấp đúp");
-                rows.Items.Add(new ListViewItem(new[] { Title(entry), entry.Keys, action }, section)
+                rows.Items.Add(new ListViewItem(new[] { Title(entry), entry.Keys, Origin(entry) }, section)
                     { Tag = entry, ToolTipText = entry.Title + "    " + entry.Keys });
             }
         }
         rows.EndUpdate();
+        int count = visible.Count(e => e.Origin == Source.Menu);
         status.Text = store.Unreadable ? T("Check your local JSON files in Settings.", "Kiểm tra các tệp JSON trong Cài đặt.") :
-            T("Right-click to bookmark or hide. Reference entries do not send keys.", "Nhấp chuột phải để đánh dấu hoặc ẩn. Mục tra cứu không gửi phím.");
+            scanning ? T("Reading application menus…", "Đang quét menu ứng dụng…") :
+            summaries.ContainsKey(AppName) ? T($"{count} from menus. Photoshop file loaded for this session.",
+                                              $"{count} phím từ menu. Bảng phím Photoshop chỉ dùng trong phiên này.") :
+            Photoshop.Matches(AppName) ? T($"{count} from menus. For custom keys, open a Summarize file under Photoshop shortcuts.",
+                                            $"{count} phím từ menu. Nếu đã đổi phím, mở tệp Summarize trong Phím Photoshop.") :
+            T($"{count} from menus. Right-click to bookmark or hide.", $"{count} phím từ menu. Nhấp chuột phải để đánh dấu hoặc ẩn.");
     }
 
     private void Change(bool hide)
@@ -246,8 +296,8 @@ internal sealed class PanelWindow : Form
             using var panel = new SaveFileDialog { Filter = "Markdown (*.md)|*.md", FileName = "KeyLens-" + AppName + ".md" };
             if (panel.ShowDialog(this) != DialogResult.OK) return;
             Library.RequireLocal(panel.FileName);
-            var lines = new List<string> { "# " + Escape(AppName), "", T("| Group | Command | Shortcut |", "| Nhóm | Lệnh | Phím tắt |"), "| --- | --- | --- |" };
-            lines.AddRange(visible.Select(e => $"| {Escape(store.Translate(e.Group))} | {Escape(Title(e))} | {Escape(e.Keys)} |"));
+            var lines = new List<string> { "# " + Escape(AppName), "", T("| Group | Command | Shortcut | Source / action |", "| Nhóm | Lệnh | Phím tắt | Nguồn / thao tác |"), "| --- | --- | --- | --- |" };
+            lines.AddRange(visible.Select(e => $"| {Escape(store.Translate(e.Group))} | {Escape(Title(e))} | {Escape(e.Keys)} | {Origin(e)} |"));
             File.WriteAllLines(panel.FileName, lines, Encoding.UTF8);
         }
         catch { MessageBox.Show(T("Choose a writable local folder.", "Hãy chọn thư mục cục bộ có thể ghi.")); }

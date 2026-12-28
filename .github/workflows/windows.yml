@@ -32,7 +32,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $root = Join-Path $env:RUNNER_TEMP 'KeyLens installation test'
-          $setup = (Resolve-Path 'artifacts/installer/KeyLens-1.0.1-Windows-x64-Setup.exe').Path
+          $version = ([xml](Get-Content windows/KeyLens/KeyLens.csproj -Raw)).Project.PropertyGroup.Version
+          $setup = (Resolve-Path "artifacts/installer/KeyLens-$version-Windows-x64-Setup.exe").Path
           $flags = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
           $p = Start-Process $setup -ArgumentList ($flags + @('/DIR="' + $root + '"')) -Wait -PassThru
           if ($p.ExitCode) { throw "Install failed with $($p.ExitCode)" }

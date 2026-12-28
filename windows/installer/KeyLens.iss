@@ -1,5 +1,5 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.1"
+  #define MyAppVersion "1.0.2"
 #endif
 [Setup]
 AppId={{B149122F-4D3B-4D8B-B6B8-9529934B8351}
@@ -14,7 +14,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19041
 OutputDir=..\..\artifacts\installer
-OutputBaseFilename=KeyLens-1.0.1-Windows-x64-Setup
+OutputBaseFilename=KeyLens-{#MyAppVersion}-Windows-x64-Setup
 Compression=lzma2/fast
 SolidCompression=yes
 WizardStyle=modern

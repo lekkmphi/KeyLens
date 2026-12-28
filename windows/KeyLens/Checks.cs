@@ -1,3 +1,5 @@
+using System.Runtime.InteropServices;
+
 namespace KeyLens;
 
 internal static class Checks
@@ -26,6 +28,10 @@ internal static class Checks
             File.AppendAllText(path, " ");
             try { library.Replace([]); return 18; } catch (IOException) { }
             if (!library.Reload() || library.Custom.Count != 1) return 19;
+            int photoshop = CheckPhotoshop(library, folder);
+            if (photoshop != 0) return photoshop;
+            int menu = CheckMenu();
+            if (menu != 0) return menu;
             using var panel = new PanelWindow(library);
             using var settings = new SettingsDialog(library, "notepad");
             _ = panel.Handle;
@@ -33,6 +39,9 @@ internal static class Checks
             panel.Display(null);
             Application.DoEvents();
             if (panel.RowCount < 10) return 20;
+            panel.Display(new Target(settings.Handle, Environment.ProcessId, "photoshop"));
+            Application.DoEvents();
+            if (panel.RowCount < Photoshop.Defaults.Length) return 22;
             _ = System.Windows.Automation.AutomationElement.AcceleratorKeyProperty;
             return 0;
         }
@@ -42,5 +51,95 @@ internal static class Checks
             return 21;
         }
         finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    private static int CheckPhotoshop(Library library, string folder)
+    {
+        var rows = Catalog.Combine("photoshop", [], library);
+        if (Photoshop.Defaults.Length < 100 || rows.Count != Photoshop.Defaults.Length + 13 ||
+            rows.DistinctBy(e => ShortcutText.Chord(e.Keys)).Count() != rows.Count ||
+            !rows.Any(e => e.Title == "Free Transform" && e.Keys == "Ctrl+T") ||
+            !rows.Any(e => e.Title == "Brush Tool" && e.Keys == "B") ||
+            rows.Any(e => e.Run != null) || rows[0].Group == "Windows shortcuts") return 30;
+        if (Catalog.Combine("photoshophelper", [], library).Any(e => e.Keys == "Ctrl+T") ||
+            !Catalog.Combine("Photoshop (Beta)", [], library).Any(e => e.Keys == "Ctrl+J")) return 31;
+        library.Settings.Vietnamese = true;
+        if (library.Translate("Free Transform") != "Biến đổi tự do" ||
+            rows.Any(e => library.Translate(e.Title) == e.Title || library.Translate(e.Group) == e.Group)) return 32;
+        var brush = rows.Single(e => e.Keys == "B");
+        library.Settings.Hidden.Add(brush.Id("photoshop"));
+        if (Catalog.Combine("photoshop", [], library).Any(e => e.Keys == "B")) return 33;
+        library.Settings.Hidden.Remove(brush.Id("photoshop"));
+        var custom = new CustomEntry("photoshop", "Cọ riêng", "B");
+        library.Custom.Add(custom);
+        Entry[] scanned = [
+            new("Edit", "Free Transform...", "Ctrl + F7", () => { }, Source.Menu),
+            new("Edit", "Free Transform", "Ctrl+F7", Origin: Source.Menu),
+            new("Layer", "Different command", "Shift + Control + N", Origin: Source.Menu)
+        ];
+        var mixed = Catalog.Combine("photoshop", scanned, library);
+        if (mixed.Any(e => e.Keys is "Ctrl+T" or "Ctrl+Shift+N") ||
+            mixed.Single(e => e.Keys == "B").Origin != Source.Custom ||
+            mixed.Count(e => e.Origin == Source.Menu) != 2 || mixed.Count(e => e.Run != null) != 1) return 34;
+        library.Custom.Remove(custom);
+
+        var summary = Path.Combine(folder, "test.htm");
+        File.WriteAllText(summary, """
+            <table><tr><td>Command</td><td>Shortcut</td></tr>
+            <tr><td>&nbsp;</td><td><b>Free Transform...</b></td><td>Ctrl+F7</td></tr>
+            <tr><td>Black &amp; White</td><td>Ctrl+Alt+B</td></tr>
+            <tr><td>Brush Tool</td><td>B<br />Shift+B</td></tr>
+            <tr><td>Save</td><td>&nbsp;</td></tr></table>
+            """);
+        var saved = File.ReadAllBytes(Path.Combine(folder, "shortcuts.json"));
+        var fileRows = PhotoshopSummary.Load(summary);
+        if (fileRows.Count != 4 || fileRows.Any(e => e.Run != null || e.Origin != Source.PhotoshopFile) ||
+            !fileRows.Any(e => e.Title == "Black & White")) return 35;
+        var replaced = Catalog.Combine("photoshop", scanned, library, fileRows);
+        if (replaced.Any(e => e.Keys is "Ctrl+T" or "Ctrl+S") ||
+            replaced.Count(e => e.Origin == Source.PhotoshopFile) != 3) return 36;
+        File.WriteAllText(summary, "<html><body>no shortcuts</body></html>");
+        try { PhotoshopSummary.Load(summary); return 37; } catch (InvalidDataException) { }
+        if (!saved.SequenceEqual(File.ReadAllBytes(Path.Combine(folder, "shortcuts.json")))) return 38;
+        return 0;
+    }
+
+    [DllImport("user32.dll")] private static extern nint CreateMenu();
+    [DllImport("user32.dll")] private static extern nint CreatePopupMenu();
+    [DllImport("user32.dll")] private static extern bool SetMenu(nint window, nint menu);
+    [DllImport("user32.dll")] private static extern bool DestroyMenu(nint menu);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool AppendMenu(nint menu, uint flags, nint id, string text);
+
+    private static int CheckMenu()
+    {
+        if (ShortcutText.Parse("New...\tCtrl+N") != ("New...", "Ctrl+N") ||
+            ShortcutText.Parse("Black & White\tCtrl+M", "Ctrl+U") != ("Black & White", "Ctrl+U") ||
+            ShortcutText.Parse("&Edit", native: true) != ("Edit", "")) return 40;
+        using var host = new Form();
+        var window = host.Handle;
+        var menu = CreateMenu();
+        try
+        {
+            const uint popup = 0x10;
+            var image = CreatePopupMenu();
+            var adjust = CreatePopupMenu();
+            var recent = CreatePopupMenu();
+            if (!AppendMenu(menu, popup, image, "&Image") ||
+                !AppendMenu(image, popup, adjust, "&Adjustments") ||
+                !AppendMenu(adjust, 0, 1, "Black && White...\tCtrl+F7") ||
+                !AppendMenu(image, popup, recent, "&Open Recent") ||
+                !AppendMenu(recent, 0, 2, "Skipped\tCtrl+1") ||
+                !AppendMenu(image, 0, 3, "No shortcut") || !SetMenu(window, menu)) return 41;
+            var target = new Target(window, Environment.ProcessId, "photoshop");
+            var items = NativeMenus.Read(target);
+            if (items.Count != 1 || items[0] != new Entry("Image", "Adjustments › Black & White...", "Ctrl+F7", Origin: Source.Menu))
+                return 42;
+            var task = Scanner.Read(target);
+            while (!task.IsCompleted) { Application.DoEvents(); Thread.Sleep(10); }
+            if (!task.GetAwaiter().GetResult().Any(e => e.Keys == "Ctrl+F7" && e.Origin == Source.Menu)) return 43;
+            return 0;
+        }
+        finally { SetMenu(window, 0); DestroyMenu(menu); }
     }
 }
