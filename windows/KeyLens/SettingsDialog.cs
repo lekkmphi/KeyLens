@@ -1,8 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Interop;
-using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
 namespace KeyLens;
@@ -22,16 +20,14 @@ internal partial class SettingsDialog : Window
         store = library;
         InitializeComponent();
         Surface.Apply(this, store.Settings);
-        using var icon = System.Drawing.Icon.ExtractAssociatedIcon(System.Windows.Forms.Application.ExecutablePath);
-        if (icon != null)
-            Logo.Source = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+        Logo.Source = Surface.Logo;
         Title = "KeyLens  ·  " + T("Settings", "Cài đặt");
         CloseButton.ToolTip = T("Close", "Đóng");
         Nav.ItemsSource = new Page[] {
             new(T("General", "Cài đặt chung"), "\uE713", General),
             new(T("My shortcuts", "Phím tắt của tôi"), "\uE765", CustomPage),
             new(T("Hidden", "Đã ẩn"), "\uED1A", HiddenPage),
-            new(T("Ignored apps", "Ứng dụng bỏ qua"), "\uE8D0", IgnoredPage)
+            new(T("Ignored apps", "Ứng dụng bỏ qua"), "\uE711", IgnoredPage)
         };
         Nav.SelectedIndex = 0;
         LanguageLabel.Text = T("Language", "Ngôn ngữ");

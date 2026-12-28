@@ -113,7 +113,7 @@
         <Button x:Name="Reload" Click="ReloadFile"/>
         <Button x:Name="Delete" Click="DeleteRow" HorizontalAlignment="Right"/>
        </DockPanel>
-       <ListBox x:Name="Custom" DisplayMemberPath="" />
+       <ListBox x:Name="Custom"/>
       </DockPanel>
       <DockPanel x:Name="HiddenPage" Visibility="Collapsed">
        <Button DockPanel.Dock="Bottom" x:Name="Restore" Click="RestoreRow" HorizontalAlignment="Right"/>

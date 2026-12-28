@@ -1,11 +1,23 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
 namespace KeyLens;
 
 internal static class Surface
 {
+    private static readonly Lazy<BitmapSource> logo = new(() =>
+    {
+        using var stream = typeof(Surface).Assembly.GetManifestResourceStream("KeyLens.ico")!;
+        var icon = new IconBitmapDecoder(stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+        var frame = icon.Frames.MaxBy(f => f.PixelWidth)!;
+        frame.Freeze();
+        return frame;
+    });
+
+    public static BitmapSource Logo => logo.Value;
+
     public static void Apply(Window window, Options options)
     {
         bool dark = options.Dark;

@@ -49,7 +49,7 @@ internal partial class PanelWindow : Window
         InitializeComponent();
         var icon = System.Drawing.Icon.ExtractAssociatedIcon(Forms.Application.ExecutablePath) ?? System.Drawing.SystemIcons.Application;
         tray = new Forms.NotifyIcon { Text = "KeyLens  •  Ctrl + Alt + Space", Icon = icon, ContextMenuStrip = trayMenu };
-        Logo.Source = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
+        Logo.Source = Surface.Logo;
         tray.DoubleClick += (_, _) => Display(previous);
         watch.Tick += (_, _) => { if (Target.Active() is { } current) previous = current; };
         Closing += (_, e) =>
@@ -127,8 +127,7 @@ internal partial class PanelWindow : Window
         trayMenu.Items.Add(T("Show shortcuts", "Hiện phím tắt") + "    Ctrl+Alt+Space", null, (_, _) => Display(previous));
         trayMenu.Items.Add(T("Settings", "Cài đặt"), null, (_, _) => Preferences());
         trayMenu.Items.Add(T("Exit", "Thoát"), null, (_, _) => Exit());
-        Placeholder.Text = T("Find command or shortcut", "Tìm lệnh hoặc phím tắt");
-        AutomationProperties.SetName(Filter, Placeholder.Text);
+        AutomationProperties.SetName(Filter, T("Find command or shortcut", "Tìm lệnh hoặc phím tắt"));
         Clear.ToolTip = T("Clear search", "Xóa tìm kiếm");
         PhotoshopMenu.ToolTip = T("Photoshop shortcuts", "Phím Photoshop");
         Settings.ToolTip = T("Settings", "Cài đặt");
@@ -195,14 +194,16 @@ internal partial class PanelWindow : Window
         };
         HeadingText.ToolTip = AppName;
         PhotoshopMenu.Visibility = Photoshop.Matches(AppName) ? Visibility.Visible : Visibility.Collapsed;
-        SearchBox.Width = Math.Clamp(Width - 610, 145, 245);
-        SearchBox.Visibility = Width < 600 ? Visibility.Collapsed : Visibility.Visible;
+        SearchBox.Width = Math.Clamp(Width - 560, 135, 245);
+        Placeholder.Text = SearchBox.Width < 223 ? T("Search", "Tìm kiếm") : AutomationProperties.GetName(Filter);
+        SearchBox.Visibility = Width < 640 ? Visibility.Collapsed : Visibility.Visible;
         int count = visible.Count(e => e.Origin == Source.Menu);
         status = store.Unreadable ? T("Check your JSON files in Settings.", "Kiểm tra tệp JSON trong Cài đặt.") :
             scanning ? T("Reading menus…", "Đang quét menu…") :
             summaries.ContainsKey(AppName) ? T($"{count} from menus   ·   Photoshop file in use this session",
                                               $"{count} phím từ menu   ·   Đang dùng bảng phím Photoshop trong phiên này") :
-            T($"{count} from menus   ·   Right-click to bookmark or hide", $"{count} phím từ menu   ·   Nhấp chuột phải để đánh dấu hoặc ẩn");
+            T($"{count} from menus   ·   {visible.Count(e => e.Origin == Source.Default)} defaults   ·   Right-click to bookmark or hide",
+              $"{count} phím từ menu   ·   {visible.Count(e => e.Origin == Source.Default)} phím mặc định   ·   Nhấp chuột phải để đánh dấu hoặc ẩn");
         Refresh.IsEnabled = !scanning;
         FilterBoard();
     }

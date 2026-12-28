@@ -64,7 +64,7 @@ internal static class Checks
         panel.ShowSample();
         panel.Show();
         panel.UpdateLayout();
-        if (panel.Board.Items.Count < 20 || !panel.CountText.Text.Contains("118")) return 52;
+        if (panel.Board.Items.Count < 20 || !panel.CountText.Text.Contains("118") || Surface.Logo.PixelWidth != 256) return 52;
         Capture(panel, "light");
         panel.Filter.Text = "bien doi tu do";
         if (!panel.CountText.Text.Contains("1/118")) return 53;
@@ -81,6 +81,18 @@ internal static class Checks
         panel.Width = 780;
         panel.ShowSample();
         Capture(panel, "compact");
+        void Click(System.Windows.Controls.Button button) =>
+            button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
+        Click(panel.DismissButton);
+        if (panel.IsVisible) return 56;
+        panel.Display(null);
+        panel.UpdateLayout();
+        if (panel.Board.Items.Count < 10 || panel.ActualHeight < 200) return 57;
+        Click(panel.Pin);
+        if (!panel.Topmost) return 58;
+        panel.Filter.Text = "Ctrl";
+        Click(panel.DismissButton);
+        if (panel.Topmost || panel.Filter.Text != "") return 59;
         panel.Close();
         library.Settings.Vietnamese = true;
         library.Settings.FontSize = 14;
@@ -88,7 +100,14 @@ internal static class Checks
         var editor = new SettingsDialog(library, "photoshop");
         editor.Show();
         Capture(editor, "settings");
-        editor.Close();
+        editor.Nav.SelectedIndex = 1;
+        Capture(editor, "personal");
+        editor.Nav.SelectedIndex = 0;
+        editor.Theme.SelectedIndex = 2;
+        editor.Columns.SelectedIndex = 2;
+        Click(editor.Apply);
+        if (!library.Reload() || !library.Settings.Dark || library.Settings.Columns != 2 ||
+            library.Custom.Single().Extra?["note"].GetProperty("n").GetInt32() != 42) return 60;
         return 0;
     }
 
