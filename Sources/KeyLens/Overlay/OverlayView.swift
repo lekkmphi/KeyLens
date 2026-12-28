@@ -7,7 +7,7 @@ final class OverlayModel: ObservableObject {
     @Published var loading = false
     @Published var snapshot: MenuSnapshot?
     @Published var error: ScanError?
-    @Published var pinFailed = false
+    @Published var escapeUnavailable = false
     var pin: () -> Void = {}
     var close: () -> Void = {}
     var refresh: () -> Void = {}
@@ -102,7 +102,7 @@ struct OverlayView: View {
     }
 
     private var message: String? {
-        if model.pinFailed { return language("Escape is in use. Pinning unavailable.", "Phím Esc đang được dùng. Không thể ghim.") }
+        if model.escapeUnavailable { return language("Esc is in use. Click × to close.", "Esc đang bận. Nhấp × để đóng.") }
         if model.error == .permission { return language("Allow Accessibility in Settings", "Cấp quyền Trợ năng trong Cài đặt") }
         if model.error == .unavailable { return language("Menus unavailable for this app", "Không đọc được trình đơn của ứng dụng này") }
         if model.snapshot?.limited == true { return language("Showing a limited menu scan", "Chỉ hiển thị một phần trình đơn") }
@@ -115,8 +115,10 @@ struct OverlayView: View {
             Text(message ?? language("Click to run · Right-click for options", "Nhấp để chạy · Nhấp chuột phải để xem tùy chọn"))
                 .lineLimit(1).foregroundStyle(.secondary)
             Spacer()
-            KeyCap(keys: model.pinned ? "esc" : "⌘", size: 11)
-            Text(model.pinned ? language("to close", "để đóng") : language("Release to close", "Thả để đóng"))
+            if !model.escapeUnavailable {
+                KeyCap(keys: model.pinned ? "esc" : "⌘", size: 11)
+                Text(model.pinned ? language("to close", "để đóng") : language("Release to close", "Thả để đóng"))
+            }
         }.font(.caption).padding(.horizontal, 14).padding(.vertical, 7)
     }
 

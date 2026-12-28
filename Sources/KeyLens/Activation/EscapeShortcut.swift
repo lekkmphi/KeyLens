@@ -1,7 +1,13 @@
 import Carbon
 
+protocol EscapeBinding: AnyObject {
+    var onEscape: (() -> Void)? { get set }
+    func register() -> Bool
+    func unregister()
+}
+
 /// A temporary system hot key allows a non-key panel to close without reading key events.
-final class EscapeShortcut {
+final class EscapeShortcut: EscapeBinding {
     private var hotKey: EventHotKeyRef?
     private var handler: EventHandlerRef?
     var onEscape: (() -> Void)?
