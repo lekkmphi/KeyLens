@@ -1,0 +1,49 @@
+name: KeyLens Windows installer
+on:
+  push:
+    branches: [feature/windows-port]
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Prepare installer compiler
+        shell: pwsh
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup --version=6.4.3 --yes --no-progress
+            if ($LASTEXITCODE) { throw 'Inno Setup installation failed' }
+          }
+      - name: Build standalone x64 setup
+        shell: pwsh
+        run: ./windows/build.ps1
+      - name: Install, exercise shortcuts and UI, then uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'KeyLens installation test'
+          $setup = (Resolve-Path 'artifacts/installer/KeyLens-1.0.1-Windows-x64-Setup.exe').Path
+          $flags = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
+          $p = Start-Process $setup -ArgumentList ($flags + @('/DIR="' + $root + '"')) -Wait -PassThru
+          if ($p.ExitCode) { throw "Install failed with $($p.ExitCode)" }
+          $exe = Join-Path $root 'KeyLens.Windows.exe'
+          if (!(Test-Path $exe)) { throw 'Application missing' }
+          $p = Start-Process $exe -ArgumentList '--self-test' -Wait -PassThru
+          if ($p.ExitCode) { throw "Check failed with $($p.ExitCode)" }
+          $p = Start-Process (Join-Path $root 'unins000.exe') -ArgumentList $flags -Wait -PassThru
+          if ($p.ExitCode -or (Test-Path $exe)) { throw 'Uninstall failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyLens-Windows-x64
+          path: artifacts/installer/
+          if-no-files-found: error
