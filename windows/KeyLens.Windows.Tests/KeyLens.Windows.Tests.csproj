@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../KeyLens.Windows/Models.cs" Link="Models.cs" />
+    <Compile Include="../KeyLens.Windows/ShortcutFormatter.cs" Link="ShortcutFormatter.cs" />
+    <Compile Include="../KeyLens.Windows/ShortcutStore.cs" Link="ShortcutStore.cs" />
+  </ItemGroup>
+</Project>

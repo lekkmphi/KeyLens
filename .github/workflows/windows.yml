@@ -1,0 +1,29 @@
+name: Windows build
+on:
+  push:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  pull_request:
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build
+        run: dotnet build windows/KeyLens.Windows/KeyLens.Windows.csproj -c Release
+      - name: Verify shortcut models and formatting
+        run: dotnet run --project windows/KeyLens.Windows.Tests/KeyLens.Windows.Tests.csproj -c Release
+      - name: Publish x64 executable
+        run: dotnet publish windows/KeyLens.Windows/KeyLens.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/windows-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyLens-Windows-x64
+          path: artifacts/windows-x64/
