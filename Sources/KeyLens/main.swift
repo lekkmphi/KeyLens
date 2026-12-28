@@ -54,6 +54,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                          !IsSecureEventInputEnabled()
         menu.addItem(.separator())
         menu.addItem(withTitle: language.settings + "…", action: #selector(openSettings), keyEquivalent: ",").target = self
+        menu.addItem(withTitle: language("License", "Giấy phép") + "…",
+                     action: #selector(showLicense), keyEquivalent: "").target = self
         menu.addItem(withTitle: language("Quit KeyLens", "Thoát KeyLens"),
                      action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
     }
@@ -66,6 +68,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openSettings() {
         overlay.activation.dismiss()
         settings.show()
+    }
+
+    @objc private func showLicense() {
+        overlay.activation.dismiss()
+        let alert = NSAlert()
+        alert.messageText = "KeyLens · GPL-3.0-only"
+        alert.informativeText = language("© 2026 Lekimphi. Distributed without warranty.",
+                                         "© 2026 Lekimphi. Phần mềm được cung cấp không kèm bảo hành.")
+        let scroll = NSScrollView(frame: NSRect(x: 0, y: 0, width: 530, height: 310))
+        scroll.hasVerticalScroller = true
+        let text = NSTextView(frame: scroll.contentView.bounds)
+        text.isEditable = false
+        text.isVerticallyResizable = true
+        text.autoresizingMask = [.width]
+        text.textContainer?.widthTracksTextView = true
+        text.font = NSFont.systemFont(ofSize: 12)
+        text.textContainerInset = NSSize(width: 8, height: 8)
+        let documents = ["NOTICE", "LICENSE"].compactMap { name -> String? in
+            guard let url = Bundle.main.url(forResource: name, withExtension: "txt") else { return nil }
+            return try? String(contentsOf: url, encoding: .utf8)
+        }
+        text.string = documents.count == 2 ? documents.joined(separator: "\n\n")
+            : language("License files unavailable.", "Không đọc được tệp giấy phép.")
+        scroll.documentView = text
+        alert.accessoryView = scroll
+        alert.addButton(withTitle: language.close)
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
 
     // Menu-bar agents have no default Edit menu. Let AppKit handle standard text field actions.

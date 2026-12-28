@@ -1,0 +1,24 @@
+KeyLens - Offline keyboard shortcut viewer for macOS and Windows
+Copyright (C) 2026 Lekimphi
+SPDX-License-Identifier: GPL-3.0-only
+
+KeyLens is free software. You can redistribute it and/or modify it under
+the terms of version 3 of the GNU General Public License as published by
+the Free Software Foundation.
+
+KeyLens is distributed in the hope that it will be useful, but WITHOUT
+ANY WARRANTY, without even the implied warranty of MERCHANTABILITY or
+FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License
+for more details.
+
+The full license is in LICENSE in the source tree and LICENSE.txt in
+the installed application. Independently licensed components retain
+their own licenses and notices, including the bundled .NET runtime on
+Windows.
+
+Corresponding source, build scripts and installation instructions are
+available with each release at https://github.com/lekkmphi/KeyLens/releases
+Find the release matching the installed version and platform. The macOS
+tags use vVERSION and the Windows tags use windows-vVERSION. Download
+the Source code archive for that tag and follow README.md or, on
+Windows, windows/README.md.
