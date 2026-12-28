@@ -46,12 +46,16 @@ struct GeneralSettings: View {
                         }
                     }.pickerStyle(.segmented)
                 }
+                Picker(language("Close panel", "Đóng bảng"), selection: $preferences.dismissMode) {
+                    Text(language("Press Esc", "Nhấn Esc")).tag(DismissMode.escape)
+                    Text(language("Release ⌘", "Thả phím ⌘")).tag(DismissMode.release)
+                }.pickerStyle(.segmented)
             } footer: {
-                Text(preferences.mode == .doubleTap
-                     ? language("Tap ⌘ twice quickly. Hold the second press to see shortcuts, then release to close.",
-                                "Nhấn nhanh ⌘ hai lần. Giữ lần thứ hai để xem phím tắt, thả ra để đóng.")
-                     : language("Hold ⌘ alone to see shortcuts. Release to close.",
-                                "Chỉ giữ phím ⌘ để xem phím tắt. Thả ra để đóng."))
+                Text(preferences.dismissMode == .escape
+                     ? language("Once the panel opens, release ⌘. Press Esc to close it.",
+                                "Khi bảng hiện ra, bạn có thể thả ⌘. Nhấn Esc để đóng bảng.")
+                     : language("Release ⌘ to close the panel. Pin it to keep it open.",
+                                "Thả ⌘ để đóng bảng. Chọn Ghim nếu muốn giữ bảng mở."))
             }
             Section {
                 HStack {

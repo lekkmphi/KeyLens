@@ -49,13 +49,16 @@ final class OverlayController {
     private func present(_ target: AppTarget) {
         guard !IsSecureEventInputEnabled() else { activation.dismiss(); return }
         let model = OverlayModel(target: target, pinned: activation.pinned)
+        model.escapeUnavailable = activation.escapeUnavailable
         current = model
         model.close = { [weak self] in self?.activation.dismiss() }
         model.pin = { [weak self, weak model] in
             guard let self, let model else { return }
             if model.pinned { self.activation.dismiss() }
-            else if self.activation.pin() { model.pinned = true }
-            else { model.pinFailed = true }
+            else if self.activation.pin() {
+                model.pinned = true
+                model.escapeUnavailable = self.activation.escapeUnavailable
+            } else { self.activation.dismiss() }
         }
         model.settings = { [weak self] in self?.activation.dismiss(); self?.onSettings?() }
         model.refresh = { [weak self] in self?.scan(refresh: true) }

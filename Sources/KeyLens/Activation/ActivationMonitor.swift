@@ -7,15 +7,17 @@ final class ActivationMonitor {
     private var target: AppTarget?
     private var monitors: [Any] = []
     private var timer: Timer?
-    private let escape = EscapeShortcut()
+    private let escape: EscapeBinding
     private var commandDown = false
+    private(set) var escapeUnavailable = false
     private(set) var pinned = false
     weak var panel: NSPanel?
     var onShow: ((AppTarget) -> Void)?
     var onHide: (() -> Void)?
 
-    init(_ preferences: Preferences) {
+    init(_ preferences: Preferences, escape: EscapeBinding = EscapeShortcut()) {
         self.preferences = preferences
+        self.escape = escape
         escape.onEscape = { [weak self] in self?.dismiss() }
     }
 
@@ -44,6 +46,7 @@ final class ActivationMonitor {
         timer?.invalidate()
         timer = nil
         escape.unregister()
+        escapeUnavailable = false
         gesture.reset()
         pinned = false
         target = nil
@@ -51,7 +54,8 @@ final class ActivationMonitor {
     }
 
     func pin() -> Bool {
-        guard !IsSecureEventInputEnabled(), escape.register() else { return false }
+        guard !IsSecureEventInputEnabled() else { return false }
+        escapeUnavailable = !escape.register()
         pinned = true
         gesture.reset()
         watch()
@@ -62,6 +66,11 @@ final class ActivationMonitor {
         dismiss()
         guard !preferences.ignored.contains(app.bundleID), pin() else { NSSound.beep(); return }
         target = app
+        onShow?(app)
+    }
+
+    func presentAfterGesture(_ app: AppTarget) {
+        if preferences.dismissMode == .escape && !pin() { dismiss(); return }
         onShow?(app)
     }
 
@@ -119,7 +128,7 @@ final class ActivationMonitor {
         if gesture.phase == .idle { dismiss(); return }
         if gesture.phase == .visible {
             guard NSEvent.modifierFlags.contains(.command) else { dismiss(); return }
-            if previous != .visible { onShow?(app) }
+            if previous != .visible { presentAfterGesture(app) }
         }
     }
 }

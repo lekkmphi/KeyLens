@@ -32,6 +32,7 @@ final class LocalizationManager: ObservableObject {
 }
 
 enum ActivationMode: String { case doubleTap, singleHold }
+enum DismissMode: String { case escape, release }
 
 enum Theme: String, CaseIterable {
     case system, light, dark
@@ -47,6 +48,7 @@ enum Theme: String, CaseIterable {
 final class Preferences: ObservableObject {
     private let defaults: UserDefaults
     @Published var mode: ActivationMode { didSet { defaults.set(mode.rawValue, forKey: "mode") } }
+    @Published var dismissMode: DismissMode { didSet { defaults.set(dismissMode.rawValue, forKey: "dismissMode") } }
     @Published var holdDelay: Double { didSet { defaults.set(holdDelay, forKey: "holdDelay") } }
     @Published var theme: Theme { didSet { defaults.set(theme.rawValue, forKey: "theme") } }
     @Published var fontSize: Int { didSet { defaults.set(fontSize, forKey: "fontSize") } }
@@ -57,6 +59,7 @@ final class Preferences: ObservableObject {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         mode = defaults.string(forKey: "mode").flatMap(ActivationMode.init(rawValue:)) ?? .doubleTap
+        dismissMode = defaults.string(forKey: "dismissMode").flatMap(DismissMode.init(rawValue:)) ?? .escape
         let delay = defaults.double(forKey: "holdDelay")
         holdDelay = [1, 1.5, 2].contains(delay) ? delay : 1.5
         theme = defaults.string(forKey: "theme").flatMap(Theme.init(rawValue:)) ?? .system
