@@ -1,0 +1,42 @@
+# Lịch sử thay đổi KeyLens
+
+Mỗi nền tảng có số phiên bản riêng. Chọn bộ cài theo hệ điều hành. Xem [hướng dẫn nâng cấp và kiểm tra SHA-256](README.md#cài-đặt-và-nâng-cấp) trước khi mở tệp.
+
+## Windows 1.1.0 · 28/12/2026
+
+[Tải bộ cài x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe) · [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe.sha256) · [Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.0) · [Kiểm thử Windows](https://github.com/lekkmphi/KeyLens/actions/runs/52271870108)
+
+- Biểu tượng mới có kính lúp phóng to phím K. Bảng lệnh chia nhiều cột, có thể thu gọn nhóm và xem từng phím trong ô riêng.
+- Tìm theo tên lệnh, tên đã dịch hoặc tổ hợp phím. Khi dùng tiếng Việt, thử `bien doi tu do` để tìm **Biến đổi tự do**. Đóng bảng để xóa nội dung tìm kiếm.
+- Chọn nền theo hệ thống, sáng hoặc tối. Tùy chỉnh cỡ chữ, số cột và cách tô màu xen kẽ.
+- Di chuột lên lệnh để xem nguồn và tên gốc ở thanh dưới. Chỉ lệnh có nhãn **Menu · Nhấp đúp** có thể chạy. Nhấp chuột phải để đánh dấu hoặc ẩn.
+- Tệp Markdown vẫn chứa các lệnh chưa ẩn, kể cả khi ô tìm kiếm đang lọc kết quả.
+
+## macOS 1.0.2 · 28/12/2026
+
+[Tải bộ cài Intel và Apple Silicon](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg) · [SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/v1.0.2/KeyLens-1.0.2-macOS-universal.pkg.sha256) · [Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.2)
+
+- Thay biểu tượng ⌘ bằng bàn phím và kính lúp. Thanh menu dùng hình đơn sắc gọn hơn.
+- Giữ cách kích hoạt, định dạng thư viện và cài đặt hiện có. Nếu macOS yêu cầu, cấp lại quyền Trợ năng cho ứng dụng trong thư mục Ứng dụng.
+
+## Windows 1.0.2 · Hỗ trợ Photoshop
+
+[Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.0.2)
+
+- Đọc cả menu Win32 và Windows UI Automation, kể cả trường hợp phím nằm trong nhãn lệnh.
+- Bổ sung 105 phím tham khảo của Photoshop bên cạnh 13 phím Windows. Các phím mặc định có thể khác bộ phím đang dùng.
+- Mở bảng HTML xuất bằng **Edit → Keyboard Shortcuts → Summarize** trong Photoshop để tra cứu bộ phím đã chỉnh trong phiên hiện tại. Xem [cách dùng](https://github.com/lekkmphi/KeyLens/blob/feature/windows-port/windows/README.md#photoshop).
+
+## macOS 1.0.1 · Bảo vệ dữ liệu JSON
+
+[Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/v1.0.1)
+
+- Giữ trường bổ sung như `note` khi lưu các mục cũ. Phát hiện thay đổi từ bên ngoài trước khi ghi, kể cả thay đổi chỉ ở khoảng trắng.
+- Chặn xóa khi trùng định danh và có nguy cơ xóa nhầm nhiều bản ghi. Xem [phạm vi và giới hạn của bản sửa](docs/RA-SOAT-MA-NGUON.md).
+
+## Windows 1.0.1 · Ứng dụng khay hệ thống
+
+[Bản phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.0.1)
+
+- Mở bảng bằng **Ctrl + Alt + Space** hoặc biểu tượng khay hệ thống. Bộ cài x64 có sẵn môi trường chạy .NET.
+- Lưu thư viện và tùy chọn tại `%LOCALAPPDATA%\KeyLens`. Nếu cần dùng lại dữ liệu cũ, nhập thủ công tệp JSON trong **Phím tắt của tôi**.
