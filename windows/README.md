@@ -1,17 +1,17 @@
 # KeyLens cho Windows
 
-[Tải bản cài Windows x64](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.0.1) · [Kiểm thử tự động](https://github.com/lekkmphi/KeyLens/actions/runs/52238468460)
+[Tải bản cài Windows x64](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.0.2) · [Kiểm thử tự động](https://github.com/lekkmphi/KeyLens/actions/runs/52240809146)
 
 ## Cài đặt
 
-1. Dùng Windows 10 22H2 hoặc Windows 11 bản x64. Tải tệp `KeyLens-1.0.1-Windows-x64-Setup.exe` và tệp `.sha256` đi kèm. Đóng bản KeyLens cũ nếu đang chạy.
+1. Dùng Windows 10 22H2 hoặc Windows 11 bản x64. Tải tệp `KeyLens-1.0.2-Windows-x64-Setup.exe` và tệp `.sha256` đi kèm. Đóng bản KeyLens cũ nếu đang chạy.
 2. Mở PowerShell tại thư mục tải về và so sánh mã của tệp với bản phát hành. Nếu mã khác, không chạy tệp.
 3. Mở bộ cài. Bản này chưa ký chứng thư số nên Windows có thể cảnh báo. Ứng dụng được cài cho người dùng hiện tại trong `%LOCALAPPDATA%\Programs\KeyLens`. Biểu tượng trên Desktop và khởi động khi đăng nhập đều là tùy chọn.
 4. Mở **KeyLens** từ Start. Trong ứng dụng muốn tra cứu, nhấn **Ctrl + Alt + Space**. Có thể nhấp đúp biểu tượng KeyLens trong khay hệ thống khi phím tắt đã được ứng dụng khác dùng.
 5. Nhấn **Esc** khi bảng có tiêu điểm hoặc nhấn lại tổ hợp kích hoạt để đóng. Nút **Ghim** giữ bảng bên trên khi chuyển cửa sổ.
 
 ```powershell
-$file = 'KeyLens-1.0.1-Windows-x64-Setup.exe'
+$file = 'KeyLens-1.0.2-Windows-x64-Setup.exe'
 $expected = ((Get-Content "$file.sha256" -Raw) -split '\s+')[0]
 (Get-FileHash $file -Algorithm SHA256).Hash -eq $expected
 ```
@@ -20,15 +20,36 @@ PowerShell trả về `True` nếu hai mã khớp.
 
 ## Cách dùng
 
-- Nhấp đúp dòng có nhãn **Nhấp đúp** để gọi lệnh menu. KeyLens kiểm tra lại cửa sổ, tiến trình, tên lệnh, tổ hợp phím và trạng thái trước khi gọi.
-- Các dòng **Tra cứu** chỉ để tham khảo. KeyLens không giả lập thao tác bàn phím. Nhấp chuột phải để đánh dấu hoặc ẩn. Khôi phục trong **Cài đặt → Đã ẩn**.
+- Chỉ dòng có nhãn **Menu · Nhấp đúp** cho phép gọi lệnh. KeyLens kiểm tra lại cửa sổ, tiến trình, tên lệnh, tổ hợp phím và trạng thái trước khi gọi.
+- Các dòng khác chỉ để tham khảo. KeyLens không giả lập thao tác bàn phím. Nhấp chuột phải để đánh dấu hoặc ẩn. Khôi phục trong **Cài đặt → Đã ẩn**.
 - Chọn **Cài đặt** để chuyển tiếng Việt và tiếng Anh, chọn nền tối cho danh sách, thêm phím tắt tự đặt hoặc loại trừ một ứng dụng bằng tên tiến trình.
 - **Xuất Markdown** lưu danh sách đang hiển thị. Hãy kiểm tra nội dung trước khi chia sẻ.
 - Dùng **Ứng dụng đã cài đặt** của Windows để gỡ. Gỡ ứng dụng không tự xóa thư viện cá nhân.
 
+## Photoshop
+
+Mở Photoshop trên Windows, chọn cửa sổ làm việc rồi nhấn **Ctrl + Alt + Space**. Kiểm tra tên ứng dụng ở đầu bảng và số phím từ menu ở cuối bảng. Chọn **Quét lại** sau khi thay đổi phím tắt hoặc chuyển tài liệu.
+
+| Nguồn | Ý nghĩa |
+| --- | --- |
+| Menu | Phím đọc trực tiếp từ menu hiện tại của ứng dụng. Một số menu chỉ cho phép tra cứu. |
+| Mặc định | Danh sách có sẵn gồm 105 phím Photoshop và 13 phím Windows. Phím thực tế có thể khác tùy phiên bản, bàn phím và nhóm công cụ đang chọn. |
+| Cá nhân | Mục do người dùng tạo trong **Cài đặt → Phím tắt của tôi**, với tên tiến trình `photoshop`. |
+| Tệp Photoshop | Phím đọc từ bảng HTML đã chọn cho phiên làm việc hiện tại. |
+
+Nếu thấy **0 phím từ menu**, Photoshop có thể dùng menu tự vẽ hoặc không cung cấp phím cho Windows. Vẫn có thể tra **Biến đổi tự do** (`Ctrl+T`), **Tạo lớp từ bản sao** (`Ctrl+J`), **Công cụ cọ vẽ** (`B`) và các phím khác. Những phím trùng tổ hợp hoặc tên lệnh với dữ liệu quét và mục cá nhân được loại khỏi danh sách mặc định.
+
+### Dùng bộ phím đã chỉnh
+
+1. Trong Photoshop chọn **Edit → Keyboard Shortcuts**, chọn đúng bộ phím rồi bấm **Summarize**. Lưu tệp HTML trên máy.
+2. Quay lại Photoshop, mở KeyLens và chọn **Phím Photoshop → Mở bảng phím (.html)…**. Chọn tệp vừa lưu. Đối chiếu một phím đã chỉnh với dòng có nhãn **Tệp Photoshop** hoặc **Menu**.
+3. Bảng từ tệp thay cho 105 phím mặc định đến khi thoát KeyLens hoặc chọn **Phím Photoshop → Dùng phím mặc định**. Sau khi thay đổi bộ phím, hãy xuất và mở lại bảng mới.
+
+KeyLens chỉ đọc văn bản trong các hàng bảng HTML có ô tên lệnh và ô phím. Hỗ trợ tệp cục bộ tối đa 2 MB và 5.000 phím. Bố cục khác, tên phím bản địa hóa hoặc tổ hợp đặc biệt có thể bị bỏ qua. KeyLens không chạy mã HTML, không quét thư mục Adobe và không ghi bảng phím vào JSON cá nhân.
+
 ## Dữ liệu và quyền riêng tư
 
-Bản mới dùng `RegisterHotKey` để nhận tổ hợp kích hoạt. Không dùng móc bàn phím toàn cục, không nhận chuỗi ký tự đã gõ, không truy vấn giá trị ô nhập liệu. Khi chạy, ứng dụng nhận biết cửa sổ phía trước bằng tên tiến trình và mã cửa sổ. Tên lệnh và phím tắt đến từ Windows UI Automation hoặc danh sách tra cứu cục bộ. Ứng dụng không có chức năng kết nối máy chủ hay tự cập nhật.
+KeyLens dùng `RegisterHotKey` để nhận tổ hợp kích hoạt. Không dùng móc bàn phím toàn cục, không nhận chuỗi ký tự đã gõ, không truy vấn giá trị ô nhập liệu. Khi chạy, ứng dụng nhận biết cửa sổ phía trước bằng tên tiến trình và mã cửa sổ. Tên lệnh và phím tắt đến từ Windows UI Automation, menu Win32 hoặc dữ liệu tra cứu cục bộ. Ứng dụng không có chức năng kết nối máy chủ hay tự cập nhật.
 
 Thư viện và tùy chọn nằm trong `%LOCALAPPDATA%\KeyLens`. Nếu cần dùng lại thư viện bản cũ, chọn **Phím tắt của tôi → Nhập JSON** và chọn `%APPDATA%\KeyLens\shortcuts.json` nếu có. Tệp cũ không bị tự động chuyển hoặc xóa. Tên ứng dụng trong trường `bundleID` là tên tiến trình Windows, không kèm `.exe`.
 
@@ -43,7 +64,7 @@ Thư viện và tùy chọn nằm trong `%LOCALAPPDATA%\KeyLens`. Nếu cần d�
 
 Một số ứng dụng dùng thanh ribbon, đồ họa tùy chỉnh hoặc chạy với quyền cao hơn có thể không cung cấp menu. KeyLens không tự mở menu để dò thêm lệnh. Khi có ít dữ liệu, bảng vẫn hiện các phím tắt Windows và danh sách có sẵn cho một số trình duyệt, File Explorer, Notepad. Lệnh có thể thay đổi theo phiên bản, bố cục bàn phím hoặc cài đặt của ứng dụng.
 
-Quy trình Windows tự động cài bộ cài vào thư mục tạm, chạy ứng dụng đã cài với `--self-test` để kiểm tra bảng mẫu, dịch thuật và dữ liệu JSON, sau đó gỡ ứng dụng. Trước khi triển khai rộng, cần kiểm tra tương tác với khay hệ thống, phím tắt toàn cục, menu ứng dụng thực tế và hiển thị trên nhiều màn hình.
+Quy trình Windows tự động cài bộ cài vào thư mục tạm, chạy ứng dụng đã cài với `--self-test`, sau đó gỡ ứng dụng. Kiểm thử bao gồm menu Win32 nhiều cấp trên cửa sổ mẫu, danh sách Photoshop khi menu trống hoặc thiếu phím, lệnh đổi tổ hợp, bản dịch, mục ẩn, bảng HTML mẫu và dữ liệu JSON. Máy kiểm thử không chạy Photoshop thực tế.
 
 ## Build on Windows
 
