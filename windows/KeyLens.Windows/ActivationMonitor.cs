@@ -52,9 +52,10 @@ internal sealed class ActivationMonitor : IDisposable
                 var clean = !_spoiled && now - _downMs < 700;
                 if (clean && _settings().DoubleCtrl)
                 {
-                    if (now - _lastTapMs is >= 50 and <= 450) { _lastTapMs = 0; _activated(); }
+                    if (_lastTapMs != 0 && now - _lastTapMs is >= 50 and <= 450) { _lastTapMs = 0; _activated(); }
                     else _lastTapMs = now;
                 }
+                else _lastTapMs = 0;
                 _spoiled = false;
             }
         }

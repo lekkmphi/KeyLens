@@ -22,6 +22,11 @@ internal sealed class ShortcutStore
             var settings = ReadJson<Settings>(SettingsPath) ?? new Settings();
             var bytes = File.Exists(LibraryPath) ? ReadBounded(LibraryPath) : null;
             List<CustomShortcut> records = bytes is null ? [] : Validate(JsonSerializer.Deserialize<List<CustomShortcut>>(bytes, Options) ?? throw new InvalidDataException("Invalid library"));
+            settings.HoldSeconds = Math.Clamp(settings.HoldSeconds, 1, 2);
+            settings.Columns = Math.Clamp(settings.Columns, 1, 5);
+            settings.Ignored ??= [];
+            settings.Bookmarked ??= [];
+            settings.Hidden ??= [];
             Settings = settings;
             Custom = records;
             _loadedBytes = bytes;
@@ -107,4 +112,15 @@ internal sealed class ShortcutStore
         File.WriteAllBytes(temp, JsonSerializer.SerializeToUtf8Bytes(Settings, Options));
         File.Move(temp, SettingsPath, true);
     }
+}
+
+internal sealed class Settings
+{
+    public bool Vietnamese { get; set; }
+    public bool DoubleCtrl { get; set; } = true;
+    public double HoldSeconds { get; set; } = 1.5;
+    public int Columns { get; set; } = 3;
+    public List<string> Ignored { get; set; } = [];
+    public List<string> Bookmarked { get; set; } = [];
+    public List<HiddenShortcut> Hidden { get; set; } = [];
 }

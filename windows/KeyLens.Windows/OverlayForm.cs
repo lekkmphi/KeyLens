@@ -49,6 +49,7 @@ internal sealed class OverlayForm : Form
         Controls.Add(header);
         KeyDown += (_, e) => { if (e.KeyCode == Keys.Escape) { Dismiss(); e.Handled = true; } };
         Deactivate += (_, _) => { if (!_pinned) Dismiss(); };
+        FormClosing += (_, e) => { if (e.CloseReason == CloseReason.UserClosing) { e.Cancel = true; Dismiss(); } };
     }
 
     public void Dismiss() { _pinned = false; _pin.Text = "Pin"; Hide(); }

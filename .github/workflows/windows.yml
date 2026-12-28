@@ -1,6 +1,7 @@
 name: Windows build
 on:
   push:
+    branches: [feature/windows-port]
     paths:
       - 'windows/**'
       - '.github/workflows/windows.yml'
@@ -9,21 +10,73 @@ on:
       - 'windows/**'
       - '.github/workflows/windows.yml'
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Build
-        run: dotnet build windows/KeyLens.Windows/KeyLens.Windows.csproj -c Release
-      - name: Verify shortcut models and formatting
-        run: dotnet run --project windows/KeyLens.Windows.Tests/KeyLens.Windows.Tests.csproj -c Release
-      - name: Publish x64 executable
-        run: dotnet publish windows/KeyLens.Windows/KeyLens.Windows.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o artifacts/windows-x64
+      - name: Build and test
+        working-directory: windows
+        run: |
+          dotnet --version
+          dotnet build KeyLens.Windows/KeyLens.Windows.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project KeyLens.Windows.Tests/KeyLens.Windows.Tests.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Publish self-contained x64 application
+        working-directory: windows
+        run: dotnet publish KeyLens.Windows/KeyLens.Windows.csproj -c Release -r win-x64 --self-contained true -o ../artifacts/windows-x64
+      - name: Compile Inno Setup installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          if (!(Test-Path $iscc)) { throw 'Inno Setup not found' }
+          & $iscc "/DMyAppVersion=0.1.0.${{ github.run_number }}" "windows/installer/KeyLens.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test installation, app initialization and uninstall
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'KeyLens-install-test'
+          $setup = (Resolve-Path artifacts/installer/KeyLens-Setup.exe).Path
+          $p = Start-Process $setup -ArgumentList @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $dir + '"')) -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Setup failed: $($p.ExitCode)" }
+          $exe = Join-Path $dir 'KeyLens.Windows.exe'
+          if (!(Test-Path $exe)) { throw 'Application missing' }
+          $p = Start-Process $exe -ArgumentList '--smoke-test' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Application smoke test failed: $($p.ExitCode)" }
+          $uninstaller = Join-Path $dir 'unins000.exe'
+          $p = Start-Process $uninstaller -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($p.ExitCode -ne 0 -or (Test-Path $exe)) { throw 'Uninstall failed' }
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  KeyLens-Setup.exe" | Set-Content -Encoding ascii artifacts/installer/KeyLens-Setup.exe.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: KeyLens-Windows-x64
-          path: artifacts/windows-x64/
+          name: KeyLens-Windows-Setup-x64
+          path: artifacts/installer/
+          if-no-files-found: error
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/windows-port'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: KeyLens-Windows-Setup-x64
+          path: installer
+      - name: Publish tested prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "windows-v0.1.0-preview.${{ github.run_number }}" installer/KeyLens-Setup.exe installer/KeyLens-Setup.exe.sha256 --repo "${{ github.repository }}" --target "${{ github.sha }}" --prerelease --title "KeyLens Windows 0.1.0 Preview (x64)" --notes "Windows 10/11 x64, self-contained .NET 8, per-user Inno Setup installer. Automated build, model tests, installation, initialization and uninstallation passed. Unsigned preview; interactive menu scanning and Ctrl gestures still require manual verification. macOS source unchanged."

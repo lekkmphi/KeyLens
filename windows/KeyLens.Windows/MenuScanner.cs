@@ -100,7 +100,7 @@ internal static class MenuScanner
             catch (ElementNotAvailableException) { continue; }
             if (keys.Length > 0)
             {
-                var identity = string.Join('\u001f', new[] { "menu", group }.Concat(trail).Append(keys));
+                var identity = string.Join("\u001f", new[] { "menu", group }.Concat(trail).Append(keys));
                 var count = seen.GetValueOrDefault(identity, 0);
                 seen[identity] = count + 1;
                 var item = new Shortcut($"{identity}\u001f{count}", group, string.Join(" › ", trail), keys, enabled, false);

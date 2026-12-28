@@ -2,6 +2,10 @@
 
 This folder contains a **native Windows 10/11 desktop port** of KeyLens, built with C# / .NET 8 Windows Forms and Windows UI Automation. It is independent of the macOS Swift implementation. No external NuGet packages, cloud services, telemetry or update requests are used by the app.
 
+## Install
+
+Download `KeyLens-Setup.exe` from the [Windows preview releases](https://github.com/lekkmphi/KeyLens/releases). The unsigned x64 Inno Setup installer includes the .NET 8 runtime, installs for the current user, creates a Start menu shortcut, and offers optional desktop and sign-in shortcuts. Uninstallation removes the application and shortcuts but retains personal settings and library files. CI verifies installation, app initialization and uninstallation before publishing; interactive gestures and UI Automation providers still need manual testing.
+
 ## Build
 
 Install the **.NET 8 SDK** on Windows (x64). From the repository root:
@@ -33,7 +37,7 @@ Files are stored locally at `%APPDATA%\KeyLens\shortcuts.json` and `settings.jso
 - The scanner never opens menus to discover dynamically populated submenu entries. UIA scanning uses a bounded traversal and a best-effort 2.5-second deadline, but a third-party UI Automation provider may block a COM call beyond that deadline. Restart the app if a provider hangs.
 - Click-to-execute is intentionally restricted: before invoking an exposed UIA command, the application, title, accelerator and enabled state are rechecked. **The overlay does not automatically restore foreground focus to the source application, so execution may be unavailable until a future revision improves focus handoff.** Viewing, export, hidden items and bookmarks do not require execution.
 - The Windows port currently has **a limited Vietnamese interface toggle** but does not yet embed the complete macOS menu-translation dictionary. The OS/provider menu text is displayed unchanged.
-- This first version has no autostart toggle, dark theme setting, signed installer or `.exe` release package. A Windows GitHub Actions workflow can produce the self-contained executable.
+- This preview has no dark theme setting or code-signing certificate. Autostart is an optional installer task. The Windows workflow builds and tests the self-contained installer before publishing a prerelease.
 
 ## Verify
 

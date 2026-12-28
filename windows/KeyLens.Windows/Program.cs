@@ -5,12 +5,27 @@ namespace KeyLens.Windows;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static int Main(string[] args)
     {
-        using var mutex = new Mutex(true, "Local\\KeyLens.Windows.SingleInstance", out var first);
-        if (!first) { MessageBox.Show("KeyLens is already running."); return; }
         ApplicationConfiguration.Initialize();
+        if (args.Length == 1 && args[0] == "--smoke-test")
+        {
+            try
+            {
+                var store = new ShortcutStore();
+                using var overlay = new OverlayForm(store, () => { });
+                using var settings = new SettingsForm(store, () => { });
+                _ = overlay.Handle;
+                _ = settings.Handle;
+                _ = System.Windows.Automation.AutomationElement.AcceleratorKeyProperty;
+                return 0;
+            }
+            catch { return 1; }
+        }
+        using var mutex = new Mutex(true, "Local\\KeyLens.Windows.SingleInstance", out var first);
+        if (!first) { MessageBox.Show("KeyLens is already running."); return 0; }
         Application.Run(new TrayApplication());
+        return 0;
     }
 }
 
@@ -48,7 +63,8 @@ internal sealed class TrayApplication : ApplicationContext
         _foregroundWatcher = new System.Windows.Forms.Timer { Interval = 200 };
         _foregroundWatcher.Tick += (_, _) =>
         {
-            var pid = AppDetection.Foreground()?.ProcessId ?? 0;
+            Native.GetWindowThreadProcessId(Native.GetForegroundWindow(), out var rawPid);
+            var pid = (int)rawPid;
             if (pid != _previousForegroundPid)
             {
                 if (_overlay.Visible && !_overlay.Pinned && pid != Environment.ProcessId) _overlay.Dismiss();

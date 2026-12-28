@@ -8,7 +8,7 @@ internal static class ShortcutFormatter
     public static string Format(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return "";
-        var value = raw.Replace("Control+", "Ctrl+", StringComparison.OrdinalIgnoreCase)
+        var value = Regex.Replace(raw.Trim(), @"\s*\+\s*", "+").Replace("Control+", "Ctrl+", StringComparison.OrdinalIgnoreCase)
             .Replace("Windows+", "Win+", StringComparison.OrdinalIgnoreCase)
             .Replace("Menu+", "Alt+", StringComparison.OrdinalIgnoreCase)
             .Replace("Return", "Enter", StringComparison.OrdinalIgnoreCase)
