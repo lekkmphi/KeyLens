@@ -14,8 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        item.button?.image = NSImage(systemSymbolName: "command.square", accessibilityDescription: "KeyLens")
-        item.button?.image?.isTemplate = true
+        item.button?.image = MenuIcon.image
         item.button?.toolTip = "KeyLens"
         let menu = NSMenu()
         menu.autoenablesItems = false
