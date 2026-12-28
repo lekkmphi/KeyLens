@@ -1,12 +1,27 @@
 # KeyLens cho Windows
 
-[Tải bản cài Windows x64](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.0) · [Kiểm thử tự động](https://github.com/lekkmphi/KeyLens/actions/runs/52271870108)
+**[Tải KeyLens 1.1.0 cho Windows x64 · EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe)** · [Tệp SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.0/KeyLens-1.1.0-Windows-x64-Setup.exe.sha256) · [Ghi chú phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.0)
+
+Dùng Windows 10 22H2 hoặc Windows 11 x64. Bộ cài chứa sẵn môi trường chạy .NET. Nếu bạn đang dùng Mac, chọn [bộ cài macOS](../README.md#macos).
+
+## Có gì mới
+
+Từ bản 1.1.0, KeyLens có biểu tượng kính lúp soi phím K, bảng nhiều cột và ô tìm kiếm hỗ trợ tiếng Việt không dấu. Chọn bánh răng ở góc dưới bên trái để mở **Cài đặt chung**. Bạn có thể chọn cỡ chữ từ 13 đến 17 và số cột từ 1 đến 4 hoặc để tự động.
 
 ![Bảng phím tắt Windows với dữ liệu mẫu Photoshop](../docs/windows-dark.png)
 
-## Cài đặt
+<details>
+<summary>Giao diện sáng và cửa sổ Cài đặt</summary>
 
-1. Dùng Windows 10 22H2 hoặc Windows 11 bản x64. Tải tệp `KeyLens-1.1.0-Windows-x64-Setup.exe` và tệp `.sha256` đi kèm. Đóng bản KeyLens cũ nếu đang chạy.
+![Chế độ sáng](../docs/windows-light.png)
+
+![Cài đặt chung](../docs/windows-settings.png)
+
+</details>
+
+## Cài đặt và nâng cấp
+
+1. Tải tệp `KeyLens-1.1.0-Windows-x64-Setup.exe` và tệp `.sha256` vào cùng thư mục. Nếu đang nâng cấp, chọn **Thoát** ở khay hệ thống. Nên sao lưu `shortcuts.json` và `preferences.json` trong `%LOCALAPPDATA%\KeyLens` nếu có.
 2. Mở PowerShell tại thư mục tải về và so sánh mã của tệp với bản phát hành. Nếu mã khác, không chạy tệp.
 3. Mở bộ cài. Bản này chưa ký chứng thư số nên Windows có thể cảnh báo. Ứng dụng được cài cho người dùng hiện tại trong `%LOCALAPPDATA%\Programs\KeyLens`. Biểu tượng trên Desktop và khởi động khi đăng nhập đều là tùy chọn.
 4. Mở **KeyLens** từ Start. Trong ứng dụng muốn tra cứu, nhấn **Ctrl + Alt + Space**. Có thể nhấp đúp biểu tượng KeyLens trong khay hệ thống khi phím tắt đã được ứng dụng khác dùng.
@@ -18,7 +33,7 @@ $expected = ((Get-Content "$file.sha256" -Raw) -split '\s+')[0]
 (Get-FileHash $file -Algorithm SHA256).Hash -eq $expected
 ```
 
-PowerShell trả về `True` nếu hai mã khớp.
+PowerShell trả về `True` nếu hai mã khớp. Xem thêm [mã SHA-256 đã đối chiếu](../docs/KIEM-THU.md) và [lịch sử phiên bản](../CHANGELOG.md).
 
 ## Cách dùng
 
@@ -70,6 +85,8 @@ Một số ứng dụng dùng thanh ribbon, đồ họa tùy chỉnh hoặc ch�
 
 Quy trình Windows tự động cài bộ cài vào thư mục tạm, chạy ứng dụng đã cài với `--self-test`, sau đó gỡ ứng dụng. Kiểm thử bao gồm menu Win32 nhiều cấp trên cửa sổ mẫu, danh sách Photoshop khi menu trống hoặc thiếu phím, lệnh đổi tổ hợp, bản dịch, mục ẩn, bảng HTML mẫu và dữ liệu JSON. Quy trình cũng kiểm tra tìm kiếm, thu gọn nhóm, giao diện, ghim và lưu tùy chọn. Ảnh kiểm thử được kết xuất từ cửa sổ mẫu của ứng dụng. Máy kiểm thử không chạy Photoshop thực tế.
 
-## Build on Windows
+## Tự dựng bộ cài
+
+Dùng bản sao mới của nhánh `feature/windows-port` trên Windows. Trong thư mục gốc của dự án, chạy `./windows/build.ps1`. Xem [kiểm thử tự động](https://github.com/lekkmphi/KeyLens/actions/runs/52271870108) và [quyền riêng tư](../PRIVACY.md#windows).
 
 Use the .NET 10 SDK, PowerShell and Inno Setup 6. Run `./windows/build.ps1` from a fresh checkout of the Windows branch. The output in `artifacts/installer` includes the x64 runtime and a SHA-256 checksum. The setup program installs per user. The app has no third-party NuGet dependencies. The compiler and installer tools are needed only on the build machine.
