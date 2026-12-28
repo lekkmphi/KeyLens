@@ -34,6 +34,7 @@ internal sealed class Options
     public HashSet<string> Ignored { get; set; } = [];
     public bool Dark { get; set; }
     public bool FollowSystem { get; set; }
+    public bool CloseOnRelease { get; set; }
     public bool Zebra { get; set; } = true;
     public int Columns { get; set; }
     public int FontSize { get; set; } = 14;

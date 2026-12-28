@@ -10,7 +10,7 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>KeyLens.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>

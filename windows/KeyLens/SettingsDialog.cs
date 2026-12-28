@@ -35,6 +35,10 @@ internal partial class SettingsDialog : Window
         FontLabel.Text = T("Font size", "Cỡ chữ");
         ColumnLabel.Text = T("Columns", "Số cột");
         StripeLabel.Text = T("Alternate rows", "Tô màu xen kẽ");
+        DismissLabel.Text = T("Close panel", "Đóng bảng");
+        DismissChoice.ItemsSource = new[] { T("Press Esc", "Nhấn Esc"), T("Release Ctrl or Alt", "Thả Ctrl hoặc Alt") };
+        DismissChoice.ToolTip = T("Applies the next time you use Ctrl + Alt + Space.",
+                                   "Áp dụng từ lần tiếp theo bạn nhấn Ctrl + Alt + Space.");
         LanguageChoice.ItemsSource = new[] { "Tiếng Việt", "English" };
         Theme.ItemsSource = new[] { T("System", "Hệ thống"), T("Light", "Sáng"), T("Dark", "Tối") };
         TextSize.ItemsSource = Enumerable.Range(13, 5);
@@ -65,6 +69,7 @@ internal partial class SettingsDialog : Window
         TextSize.SelectedIndex = s.FontSize - 13;
         Columns.SelectedIndex = s.Columns;
         Stripes.SelectedIndex = s.Zebra ? 0 : 1;
+        DismissChoice.SelectedIndex = s.CloseOnRelease ? 1 : 0;
     }
 
     private void PageChanged(object sender, SelectionChangedEventArgs e)
@@ -99,6 +104,7 @@ internal partial class SettingsDialog : Window
         s.FollowSystem = Theme.SelectedIndex == 0;
         s.Dark = Theme.SelectedIndex == 2;
         s.Zebra = Stripes.SelectedIndex == 0;
+        s.CloseOnRelease = DismissChoice.SelectedIndex == 1;
         s.Columns = Math.Max(0, Columns.SelectedIndex);
         s.FontSize = 13 + Math.Max(0, TextSize.SelectedIndex);
         store.SaveOptions();

@@ -19,6 +19,8 @@ internal partial class PanelWindow : Window
     private readonly Forms.NotifyIcon tray;
     private readonly Forms.ContextMenuStrip trayMenu = new();
     private readonly DispatcherTimer watch = new() { Interval = TimeSpan.FromMilliseconds(400) };
+    private readonly DispatcherTimer releaseWatch = new() { Interval = TimeSpan.FromMilliseconds(25) };
+    private bool escapeRegistered;
     private readonly HashSet<string> folded = [];
     private readonly Dictionary<string, List<Entry>> summaries = new();
     private Target? previous, target;
@@ -39,6 +41,7 @@ internal partial class PanelWindow : Window
 
     [DllImport("user32.dll")] private static extern bool RegisterHotKey(nint hwnd, int id, uint modifiers, uint key);
     [DllImport("user32.dll")] private static extern bool UnregisterHotKey(nint hwnd, int id);
+    [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll")] private static extern bool SetWindowPos(nint hwnd, nint after, int x, int y, int cx, int cy, uint flags);
     [DllImport("user32.dll")] private static extern nint MonitorFromPoint(System.Drawing.Point point, uint flags);
     [DllImport("shcore.dll")] private static extern int GetDpiForMonitor(nint monitor, int type, out uint x, out uint y);
@@ -52,6 +55,12 @@ internal partial class PanelWindow : Window
         Logo.Source = Surface.Logo;
         tray.DoubleClick += (_, _) => Display(previous);
         watch.Tick += (_, _) => { if (Target.Active() is { } current) previous = current; };
+        releaseWatch.Tick += (_, _) =>
+        {
+            if (!releaseWatch.IsEnabled || dialog) return;
+            // Only the two activation modifiers. Never read Space or a character key.
+            CheckRelease(GetAsyncKeyState(0x11) < 0, GetAsyncKeyState(0x12) < 0);
+        };
         Closing += (_, e) =>
         {
             if (!exiting && watch.IsEnabled) { e.Cancel = true; Dismiss(); }
@@ -59,12 +68,18 @@ internal partial class PanelWindow : Window
         Closed += (_, _) =>
         {
             watch.Stop();
+            releaseWatch.Stop();
             tray.Visible = false;
             tray.Dispose();
             trayMenu.Dispose();
             icon.Dispose();
         };
-        Deactivated += (_, _) => { if (!dialog && !Topmost && IsVisible) Dismiss(); };
+        Activated += (_, _) => BackgroundEscape(false);
+        Deactivated += (_, _) =>
+        {
+            if (dialog || !IsVisible || exiting) return;
+            if (Topmost) BackgroundEscape(true); else Dismiss();
+        };
         Localize();
     }
 
@@ -87,15 +102,45 @@ internal partial class PanelWindow : Window
         if (msg == 0x0312 && id == 1)
         {
             handled = true;
-            if (!dialog) { if (IsVisible) Dismiss(); else Display(Target.Active() ?? previous); }
+            if (!dialog) { if (IsVisible) Dismiss(); else Display(Target.Active() ?? previous, fromShortcut: true); }
+        }
+        else if (msg == 0x0312 && id == 2 && escapeRegistered)
+        {
+            handled = true;
+            if (!dialog && IsVisible) Dismiss();
         }
         return 0;
+    }
+
+    // WPF's cancel button handles Esc in the foreground. Reserve Esc only while
+    // a pinned panel is behind another active window, and never during dialogs.
+    private void BackgroundEscape(bool enable)
+    {
+        if (!watch.IsEnabled || enable == escapeRegistered) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (enable)
+        {
+            escapeRegistered = RegisterHotKey(hwnd, 2, 0x4000, 0x1B);
+            if (!escapeRegistered)
+                Status.Text = T("Esc is in use. Click × to close.", "Esc đang bận. Nhấp × để đóng.");
+        }
+        else
+        {
+            UnregisterHotKey(hwnd, 2);
+            escapeRegistered = false;
+        }
+    }
+
+    internal void CheckRelease(bool control, bool alt)
+    {
+        if (releaseWatch.IsEnabled && (!control || !alt)) Dismiss();
     }
 
     private void Exit()
     {
         if (dialog) return;
         exiting = true;
+        BackgroundEscape(false);
         if (registered) UnregisterHotKey(new WindowInteropHelper(this).Handle, 1);
         Application.Current.Shutdown();
     }
@@ -103,6 +148,8 @@ internal partial class PanelWindow : Window
     private void Dismiss()
     {
         ++revision;
+        releaseWatch.Stop();
+        BackgroundEscape(false);
         Topmost = false;
         Hide();
         updating = true;
@@ -140,6 +187,8 @@ internal partial class PanelWindow : Window
 
     private void UpdatePin()
     {
+        CloseKey.Text = releaseWatch.IsEnabled ? T("Ctrl or Alt", "Ctrl hoặc Alt") : "Esc";
+        CloseLabel.Text = releaseWatch.IsEnabled ? T("Release to close", "Thả để đóng") : T("to close", "để đóng");
         Pin.ToolTip = Topmost ? T("Unpin", "Bỏ ghim") : T("Pin", "Ghim");
         Pin.Foreground = (Brush)Resources[Topmost ? "Tone" : "Ink"];
         Pin.Background = Topmost ? (Brush)Resources["Hover"] : Brushes.Transparent;
@@ -161,7 +210,7 @@ internal partial class PanelWindow : Window
             width, height, 0x14); // SWP_NOACTIVATE | SWP_NOZORDER
     }
 
-    internal async void Display(Target? requested)
+    internal async void Display(Target? requested, bool fromShortcut = false)
     {
         if (dialog || exiting) return;
         if (requested is { Alive: false }) requested = null;
@@ -171,9 +220,22 @@ internal partial class PanelWindow : Window
         target = requested;
         scanned = [];
         scanning = requested != null;
-        if (!IsVisible) { Localize(); PositionPanel(); }
+        if (!IsVisible)
+        {
+            bool hold = fromShortcut && store.Settings.CloseOnRelease;
+            Topmost = !hold;
+            if (hold) releaseWatch.Start();
+            Localize();
+            PositionPanel();
+        }
         Render();
-        if (!IsVisible) { Show(); Activate(); Board.Focus(); }
+        if (!IsVisible)
+        {
+            Show();
+            Activate();
+            Board.Focus();
+            if (Topmost && !IsActive) BackgroundEscape(true);
+        }
         if (requested == null) return;
         var detected = await Scanner.Read(requested);
         if (request != revision || exiting || !IsVisible) return;
@@ -318,6 +380,7 @@ internal partial class PanelWindow : Window
     private void Preferences()
     {
         if (dialog) return;
+        BackgroundEscape(false);
         dialog = true;
         try
         {
@@ -328,7 +391,13 @@ internal partial class PanelWindow : Window
             if (IsVisible && store.Settings.Ignored.Contains(AppName)) Dismiss();
             else if (IsVisible) { PositionPanel(); Render(); }
         }
-        finally { dialog = false; }
+        finally { EndDialog(); }
+    }
+
+    private void EndDialog()
+    {
+        dialog = false;
+        if (IsVisible && Topmost && !IsActive) BackgroundEscape(true);
     }
 
     private void DragHeader(object sender, MouseButtonEventArgs e)
@@ -340,11 +409,18 @@ internal partial class PanelWindow : Window
     private void Rescan(object sender, RoutedEventArgs e) => Display(target);
     private void SaveMarkdown(object sender, RoutedEventArgs e) => Export();
     private void EditSettings(object sender, RoutedEventArgs e) => Preferences();
-    private void TogglePin(object sender, RoutedEventArgs e) { Topmost = !Topmost; UpdatePin(); }
+    private void TogglePin(object sender, RoutedEventArgs e)
+    {
+        releaseWatch.Stop();
+        Topmost = !Topmost;
+        BackgroundEscape(Topmost && !IsActive);
+        UpdatePin();
+    }
     private void ClosePanel(object sender, RoutedEventArgs e) => Dismiss();
 
     private void OpenSummary()
     {
+        BackgroundEscape(false);
         dialog = true;
         try
         {
@@ -362,12 +438,13 @@ internal partial class PanelWindow : Window
             MessageBox.Show(this, T("Choose a local HTML table exported with Photoshop → Edit → Keyboard Shortcuts → Summarize.",
                 "Hãy chọn bảng HTML trên máy được xuất từ Photoshop → Edit → Keyboard Shortcuts → Summarize."), "KeyLens");
         }
-        finally { dialog = false; }
+        finally { EndDialog(); }
     }
 
     private static string Escape(string text) => text.Replace("\\", "\\\\").Replace("|", "\\|").Replace("\n", " ").Replace("\r", " ").Replace("<", "&lt;").Replace(">", "&gt;").Replace("[", "\\[");
     private void Export()
     {
+        BackgroundEscape(false);
         dialog = true;
         try
         {
@@ -379,6 +456,6 @@ internal partial class PanelWindow : Window
             File.WriteAllLines(panel.FileName, lines, Encoding.UTF8);
         }
         catch { MessageBox.Show(T("Choose a writable local folder.", "Hãy chọn thư mục cục bộ có thể ghi.")); }
-        finally { dialog = false; }
+        finally { EndDialog(); }
     }
 }

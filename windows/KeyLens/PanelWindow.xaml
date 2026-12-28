@@ -140,7 +140,7 @@
      <DockPanel>
       <Button x:Name="Settings" Style="{StaticResource Icon}" Content="&#xE713;" Click="EditSettings"/>
       <TextBlock x:Name="CloseLabel" Style="{StaticResource Small}" DockPanel.Dock="Right" Margin="7,0,0,0"/>
-      <Border DockPanel.Dock="Right" Style="{StaticResource Key}"><TextBlock FontSize="12" FontWeight="SemiBold" Text="Esc"/></Border>
+      <Border DockPanel.Dock="Right" Style="{StaticResource Key}"><TextBlock x:Name="CloseKey" FontSize="12" FontWeight="SemiBold" Text="Esc"/></Border>
       <TextBlock x:Name="Status" Style="{StaticResource Small}" Margin="5,0,12,0"/>
      </DockPanel>
     </Border>

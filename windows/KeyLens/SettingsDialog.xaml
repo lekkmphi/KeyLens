@@ -61,7 +61,7 @@
        <Image x:Name="Logo" Height="45" Width="45" RenderOptions.BitmapScalingMode="HighQuality"/>
        <TextBlock Text="KeyLens" FontWeight="SemiBold" FontSize="19" Margin="8,0" VerticalAlignment="Center"/>
       </StackPanel>
-      <TextBlock Text="KeyLens  ·  1.1.0" Style="{StaticResource Small}" DockPanel.Dock="Bottom" Margin="12,0"/>
+      <TextBlock Text="KeyLens  ·  1.1.1" Style="{StaticResource Small}" DockPanel.Dock="Bottom" Margin="12,0"/>
       <ListBox x:Name="Nav" SelectionChanged="PageChanged">
        <ListBox.ItemTemplate>
         <DataTemplate>
@@ -83,19 +83,21 @@
       <Grid x:Name="General">
        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
        <Grid.RowDefinitions>
-        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition Height="70"/>
+        <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition Height="55"/>
        </Grid.RowDefinitions>
        <TextBlock x:Name="LanguageLabel" VerticalAlignment="Center"/>
        <TextBlock x:Name="ThemeLabel" Grid.Row="1" VerticalAlignment="Center"/>
        <TextBlock x:Name="FontLabel" Grid.Row="2" VerticalAlignment="Center"/>
        <TextBlock x:Name="ColumnLabel" Grid.Row="3" VerticalAlignment="Center"/>
        <TextBlock x:Name="StripeLabel" Grid.Row="4" VerticalAlignment="Center"/>
+       <TextBlock x:Name="DismissLabel" Grid.Row="5" VerticalAlignment="Center"/>
        <ListBox x:Name="LanguageChoice" Style="{StaticResource Options}" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"/>
        <ListBox x:Name="Theme" Style="{StaticResource Options}" Grid.Row="1" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"/>
        <ListBox x:Name="TextSize" Style="{StaticResource Options}" Grid.Row="2" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"/>
        <ListBox x:Name="Columns" Style="{StaticResource Options}" Grid.Row="3" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"/>
        <ListBox x:Name="Stripes" Style="{StaticResource Options}" Grid.Row="4" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"/>
-       <DockPanel Grid.Row="5" Grid.ColumnSpan="2" VerticalAlignment="Bottom">
+       <ListBox x:Name="DismissChoice" Style="{StaticResource Options}" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+       <DockPanel Grid.Row="6" Grid.ColumnSpan="2" VerticalAlignment="Bottom">
         <Button x:Name="Apply" Click="Save" DockPanel.Dock="Right" Background="{DynamicResource ButtonFill}" Foreground="White" Padding="17,10"/>
         <TextBlock Style="{StaticResource Small}" Text="Ctrl + Alt + Space    ·    KeyLens"/>
        </DockPanel>

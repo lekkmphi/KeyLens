@@ -85,15 +85,35 @@ internal static class Checks
             button.RaiseEvent(new System.Windows.RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
         Click(panel.DismissButton);
         if (panel.IsVisible) return 56;
-        panel.Display(null);
+        if (library.Settings.CloseOnRelease) return 61;
+        panel.Display(null, fromShortcut: true);
         panel.UpdateLayout();
         if (panel.Board.Items.Count < 10 || panel.ActualHeight < 200) return 57;
+        panel.CheckRelease(false, false);
+        if (!panel.IsVisible || !panel.Topmost) return 62;
+        Click(panel.DismissButton);
+        library.Settings.CloseOnRelease = true;
+        panel.Display(null, fromShortcut: true);
+        panel.CheckRelease(true, true);
+        if (!panel.IsVisible || panel.Topmost) return 63;
+        panel.CheckRelease(false, true);
+        if (panel.IsVisible) return 64;
+        panel.Display(null, fromShortcut: true);
+        panel.CheckRelease(true, false);
+        if (panel.IsVisible) return 65;
+        panel.Display(null, fromShortcut: true);
         Click(panel.Pin);
-        if (!panel.Topmost) return 58;
+        panel.CheckRelease(false, false);
+        if (!panel.Topmost || !panel.IsVisible) return 58;
         panel.Filter.Text = "Ctrl";
         Click(panel.DismissButton);
         if (panel.Topmost || panel.Filter.Text != "") return 59;
+        panel.Display(null);
+        panel.CheckRelease(false, false);
+        if (!panel.Topmost || !panel.IsVisible) return 66;
+        Click(panel.DismissButton);
         panel.Close();
+        library.Settings.CloseOnRelease = false;
         library.Settings.Vietnamese = true;
         library.Settings.FontSize = 14;
         library.Settings.Dark = false;
@@ -105,8 +125,9 @@ internal static class Checks
         editor.Nav.SelectedIndex = 0;
         editor.Theme.SelectedIndex = 2;
         editor.Columns.SelectedIndex = 2;
+        editor.DismissChoice.SelectedIndex = 1;
         Click(editor.Apply);
-        if (!library.Reload() || !library.Settings.Dark || library.Settings.Columns != 2 ||
+        if (!library.Reload() || !library.Settings.CloseOnRelease || !library.Settings.Dark || library.Settings.Columns != 2 ||
             library.Custom.Single().Extra?["note"].GetProperty("n").GetInt32() != 42) return 60;
         return 0;
     }
