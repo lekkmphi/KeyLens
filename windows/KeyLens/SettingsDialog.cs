@@ -1,4 +1,7 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using Microsoft.Win32;
@@ -7,6 +10,7 @@ namespace KeyLens;
 
 internal partial class SettingsDialog : Window
 {
+    internal const string Repository = "https://github.com/lekkmphi/KeyLens";
     private readonly Library store;
     private string T(string en, string vi) => store.T(en, vi);
     private sealed record Page(string Label, string Glyph, FrameworkElement View);
@@ -21,7 +25,14 @@ internal partial class SettingsDialog : Window
         InitializeComponent();
         Surface.Apply(this, store.Settings);
         Logo.Source = Surface.Logo;
-        AppVersion.Text = "KeyLens  ·  " + typeof(SettingsDialog).Assembly.GetName().Version?.ToString(3);
+        var version = typeof(SettingsDialog).Assembly.GetName().Version?.ToString(3);
+        AppVersion.Text = "KeyLens  ·  " + version;
+        AboutVersion.Text = T("Version ", "Phiên bản ") + version;
+        AuthorLabel.Text = T("Author", "Tác giả");
+        LicenseLabel.Text = T("License", "Giấy phép");
+        RepositoryAddress.Text = Repository["https://".Length..];
+        RepositoryLink.ToolTip = T("Open in your browser", "Mở trong trình duyệt");
+        AutomationProperties.SetName(RepositoryLink, RepositoryAddress.Text);
         Legal.Content = T("License · GPLv3", "Giấy phép · GPLv3");
         Title = "KeyLens  ·  " + T("Settings", "Cài đặt");
         CloseButton.ToolTip = T("Close", "Đóng");
@@ -29,7 +40,8 @@ internal partial class SettingsDialog : Window
             new(T("General", "Cài đặt chung"), "\uE713", General),
             new(T("My shortcuts", "Phím tắt của tôi"), "\uE765", CustomPage),
             new(T("Hidden", "Đã ẩn"), "\uED1A", HiddenPage),
-            new(T("Ignored apps", "Ứng dụng bỏ qua"), "\uE711", IgnoredPage)
+            new(T("Ignored apps", "Ứng dụng bỏ qua"), "\uE711", IgnoredPage),
+            new(T("About Us", "Giới thiệu"), "\uE946", AboutPage)
         };
         Nav.SelectedIndex = 0;
         LanguageLabel.Text = T("Language", "Ngôn ngữ");
@@ -61,6 +73,21 @@ internal partial class SettingsDialog : Window
         Remove.Content = T("Remove", "Xóa");
         LoadOptions();
         Populate();
+    }
+
+    internal void ShowAbout() => Nav.SelectedItem = Nav.Items.Cast<Page>().Single(p => p.View == AboutPage);
+
+    private void OpenRepository(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            using var browser = Process.Start(new ProcessStartInfo(Repository) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
+        {
+            MessageBox.Show(this, T("Could not open the browser.", "Không mở được trình duyệt.") +
+                                  "\n" + Repository, "KeyLens");
+        }
     }
 
     internal static string LicenseText()

@@ -117,6 +117,13 @@ internal static class Checks
         Click(panel.DismissButton);
         panel.Close();
         library.Settings.CloseOnRelease = false;
+        var english = new SettingsDialog(library, "");
+        english.ShowAbout();
+        english.Show();
+        if (english.PageTitle.Text != "About Us" || !english.AboutPage.IsVisible ||
+            english.AuthorLabel.Text != "Author" || english.LicenseLabel.Text != "License") return 68;
+        Capture(english, "about-en-dark");
+        english.Close();
         library.Settings.Vietnamese = true;
         library.Settings.FontSize = 14;
         library.Settings.Dark = false;
@@ -125,7 +132,15 @@ internal static class Checks
         Capture(editor, "settings");
         editor.Nav.SelectedIndex = 1;
         Capture(editor, "personal");
+        editor.ShowAbout();
+        if (editor.PageTitle.Text != "Giới thiệu" || !editor.AboutPage.IsVisible || editor.CustomPage.IsVisible ||
+            editor.AuthorName.Text != "Lekimphi" || editor.AuthorLabel.Text != "Tác giả" ||
+            editor.AboutVersion.Text != "Phiên bản " + typeof(Checks).Assembly.GetName().Version?.ToString(3) ||
+            SettingsDialog.Repository != "https://github.com/lekkmphi/KeyLens" ||
+            "https://" + editor.RepositoryAddress.Text != SettingsDialog.Repository) return 69;
+        Capture(editor, "about");
         editor.Nav.SelectedIndex = 0;
+        if (!editor.General.IsVisible || editor.AboutPage.IsVisible) return 70;
         editor.Theme.SelectedIndex = 2;
         editor.Columns.SelectedIndex = 2;
         editor.DismissChoice.SelectedIndex = 1;

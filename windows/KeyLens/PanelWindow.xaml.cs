@@ -18,6 +18,7 @@ internal partial class PanelWindow : Window
     private readonly Library store;
     private readonly Forms.NotifyIcon tray;
     private readonly Forms.ContextMenuStrip trayMenu = new();
+    private SettingsDialog? settingsDialog;
     private readonly DispatcherTimer watch = new() { Interval = TimeSpan.FromMilliseconds(400) };
     private readonly DispatcherTimer releaseWatch = new() { Interval = TimeSpan.FromMilliseconds(25) };
     private bool escapeRegistered;
@@ -173,6 +174,7 @@ internal partial class PanelWindow : Window
         trayMenu.Items.Clear();
         trayMenu.Items.Add(T("Show shortcuts", "Hiện phím tắt") + "    Ctrl+Alt+Space", null, (_, _) => Display(previous));
         trayMenu.Items.Add(T("Settings", "Cài đặt"), null, (_, _) => Preferences());
+        trayMenu.Items.Add(T("About Us", "Giới thiệu"), null, (_, _) => Preferences(showAbout: true));
         trayMenu.Items.Add(T("Exit", "Thoát"), null, (_, _) => Exit());
         AutomationProperties.SetName(Filter, T("Find command or shortcut", "Tìm lệnh hoặc phím tắt"));
         Clear.ToolTip = T("Clear search", "Xóa tìm kiếm");
@@ -377,21 +379,29 @@ internal partial class PanelWindow : Window
         catch { if (!exiting) tray.ShowBalloonTip(3000, "KeyLens", T("Command unavailable. Scan again.", "Lệnh không khả dụng. Hãy quét lại."), Forms.ToolTipIcon.Warning); }
     }
 
-    private void Preferences()
+    private void Preferences(bool showAbout = false)
     {
+        if (settingsDialog is { } open)
+        {
+            if (showAbout) open.ShowAbout();
+            open.Activate();
+            return;
+        }
         if (dialog) return;
         BackgroundEscape(false);
         dialog = true;
         try
         {
             var editor = new SettingsDialog(store, target?.App ?? previous?.App ?? "");
+            settingsDialog = editor;
+            if (showAbout) editor.ShowAbout();
             if (IsVisible) editor.Owner = this;
             editor.ShowDialog();
             Localize();
             if (IsVisible && store.Settings.Ignored.Contains(AppName)) Dismiss();
             else if (IsVisible) { PositionPanel(); Render(); }
         }
-        finally { EndDialog(); }
+        finally { settingsDialog = null; EndDialog(); }
     }
 
     private void EndDialog()

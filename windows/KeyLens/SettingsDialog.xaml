@@ -133,6 +133,30 @@
        <Button DockPanel.Dock="Bottom" x:Name="Remove" Click="AllowApp" HorizontalAlignment="Right"/>
        <ListBox x:Name="Ignored"/>
       </DockPanel>
+      <StackPanel x:Name="AboutPage" Visibility="Collapsed" VerticalAlignment="Center" Width="412">
+       <Image Source="{Binding Source, ElementName=Logo}" Width="92" Height="92" RenderOptions.BitmapScalingMode="HighQuality"/>
+       <TextBlock Text="KeyLens" HorizontalAlignment="Center" FontSize="25" FontWeight="SemiBold" Margin="0,5,0,2"/>
+       <TextBlock x:Name="AboutVersion" HorizontalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+       <Border Margin="0,22,0,16" CornerRadius="12" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="16,3">
+        <Grid>
+         <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition Height="44"/><RowDefinition Height="44"/></Grid.RowDefinitions>
+         <TextBlock x:Name="AuthorLabel" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+         <TextBlock x:Name="AuthorName" Text="Lekimphi" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+         <Border Grid.Row="1" BorderThickness="0,1" BorderBrush="{DynamicResource Line}"/>
+         <TextBlock Grid.Row="1" Text="GitHub" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+         <Button Grid.Row="1" x:Name="RepositoryLink" HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Click="OpenRepository" Padding="7,6" Margin="0,0,-7,0" Background="Transparent" Foreground="{DynamicResource Tone}">
+          <StackPanel Orientation="Horizontal">
+           <TextBlock x:Name="RepositoryAddress"/>
+           <TextBlock Text="&#xE8A7;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="6,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+         </Button>
+         <TextBlock Grid.Row="2" x:Name="LicenseLabel" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
+         <Button Grid.Row="2" Content="GPL-3.0-only" HorizontalAlignment="Right" VerticalAlignment="Center"
+                 Click="ShowLicense" Padding="7,6" Margin="0,0,-7,0" Background="Transparent" Foreground="{DynamicResource Tone}"/>
+        </Grid>
+       </Border>
+      </StackPanel>
      </Grid>
     </DockPanel>
    </Grid>
