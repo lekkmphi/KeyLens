@@ -4,11 +4,13 @@
 
 Mở **Cài đặt → Giấy phép · GPLv3** để đọc giấy phép ngoại tuyến. Bộ cài chứa hai tệp `KeyLens-Legal\LICENSE.txt` và `KeyLens-Legal\NOTICE.txt` trong thư mục cài đặt. Các thông báo và giấy phép riêng của .NET được giữ tách biệt.
 
-**[Tải KeyLens 1.1.2 cho Windows x64 · EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.2/KeyLens-1.1.2-Windows-x64-Setup.exe)** · [Tệp SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.2/KeyLens-1.1.2-Windows-x64-Setup.exe.sha256) · [Ghi chú phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.2)
+**[Tải KeyLens 1.1.3 cho Windows x64 · EXE](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.3/KeyLens-1.1.3-Windows-x64-Setup.exe)** · [Tệp SHA-256](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.3/KeyLens-1.1.3-Windows-x64-Setup.exe.sha256) · [Ghi chú phát hành](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.3)
 
 Dùng Windows 10 22H2 hoặc Windows 11 x64. Bộ cài chứa sẵn môi trường chạy .NET. Nếu bạn đang dùng Mac, chọn [bộ cài macOS](../README.md#macos).
 
 ## Có gì mới
+
+**Giới thiệu / About Us** hiển thị tác giả **Lekimphi**, phiên bản đang dùng và giấy phép GPL-3.0-only. Nhấp chuột phải vào biểu tượng KeyLens ở khay hệ thống rồi chọn **Giới thiệu** hoặc mở **Cài đặt → Giới thiệu**. Trang này hoạt động ngoại tuyến. Chọn [github.com/lekkmphi/KeyLens](https://github.com/lekkmphi/KeyLens) để mở kho mã bằng trình duyệt mặc định.
 
 **Mặc định từ 1.1.1, thả Ctrl + Alt + Space vẫn giữ bảng mở.** Nhấn **Esc** hoặc nhấp × để đóng. Nếu muốn xem nhanh trong khi giữ phím, chọn **Cài đặt → Cài đặt chung → Đóng bảng → Thả Ctrl hoặc Alt → Áp dụng và đóng**. Chế độ mới có hiệu lực ở lần gọi bằng phím tiếp theo. Chỉ thả Space không đóng bảng.
 
@@ -25,18 +27,20 @@ Từ bản 1.1.0, KeyLens có biểu tượng kính lúp soi phím K, bảng nhi
 
 ![Cài đặt chung](../docs/windows-settings.png)
 
+![Trang Giới thiệu](../docs/windows-about.png)
+
 </details>
 
 ## Cài đặt và nâng cấp
 
-1. Tải tệp `KeyLens-1.1.2-Windows-x64-Setup.exe` và tệp `.sha256` vào cùng thư mục. Nếu đang nâng cấp, chọn **Thoát** ở khay hệ thống. Nên sao lưu `shortcuts.json` và `preferences.json` trong `%LOCALAPPDATA%\KeyLens` nếu có.
+1. Tải tệp `KeyLens-1.1.3-Windows-x64-Setup.exe` và tệp `.sha256` vào cùng thư mục. Nếu đang nâng cấp, chọn **Thoát** ở khay hệ thống. Nên sao lưu `shortcuts.json` và `preferences.json` trong `%LOCALAPPDATA%\KeyLens` nếu có.
 2. Mở PowerShell tại thư mục tải về và so sánh mã của tệp với bản phát hành. Nếu mã khác, không chạy tệp.
 3. Mở bộ cài. Bản này chưa ký chứng thư số nên Windows có thể cảnh báo. Ứng dụng được cài cho người dùng hiện tại trong `%LOCALAPPDATA%\Programs\KeyLens`. Biểu tượng trên Desktop và khởi động khi đăng nhập đều là tùy chọn.
 4. Mở **KeyLens** từ Start. Trong ứng dụng muốn tra cứu, nhấn **Ctrl + Alt + Space**. Có thể nhấp đúp biểu tượng KeyLens trong khay hệ thống khi phím tắt đã được ứng dụng khác dùng.
 5. Nhấn **Esc** hoặc nhấn lại tổ hợp kích hoạt để đóng. Nút **Ghim** giữ bảng bên trên khi chuyển cửa sổ.
 
 ```powershell
-$file = 'KeyLens-1.1.2-Windows-x64-Setup.exe'
+$file = 'KeyLens-1.1.3-Windows-x64-Setup.exe'
 $expected = ((Get-Content "$file.sha256" -Raw) -split '\s+')[0]
 (Get-FileHash $file -Algorithm SHA256).Hash -eq $expected
 ```
@@ -95,6 +99,6 @@ Quy trình Windows tự động cài bộ cài vào thư mục tạm, chạy ứ
 
 ## Tự dựng bộ cài
 
-Dùng bản sao mới của nhánh `feature/windows-port` trên Windows. Trong thư mục gốc của dự án, chạy `./windows/build.ps1`. Xem [kiểm thử tự động](https://github.com/lekkmphi/KeyLens/actions/runs/52280320030) và [quyền riêng tư](../PRIVACY.md#windows).
+Dùng bản sao mới của nhánh `feature/windows-port` trên Windows. Trong thư mục gốc của dự án, chạy `./windows/build.ps1`. Xem [kiểm thử tự động](https://github.com/lekkmphi/KeyLens/actions/runs/52546543295) và [quyền riêng tư](../PRIVACY.md#windows).
 
 Use the .NET 10 SDK, PowerShell and Inno Setup 6. Run `./windows/build.ps1` from a fresh checkout of the Windows branch. The output in `artifacts/installer` includes the x64 runtime and a SHA-256 checksum. The setup program installs per user. The app has no third-party NuGet dependencies. The compiler and installer tools are needed only on the build machine.
