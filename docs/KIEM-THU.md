@@ -6,30 +6,38 @@
 
 | Bộ cài | Kích thước (byte) | SHA-256 |
 | --- | ---: | --- |
-| [Windows 1.1.2 x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.2/KeyLens-1.1.2-Windows-x64-Setup.exe) | 66.151.748 | `603bd798c6d474c690ff3b59a89d49026e8aabdcb64a8e3f7b3b1bba0b2e7167` |
-| [macOS 1.1.1 Universal](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.1/KeyLens-1.1.1-macOS-universal.pkg) | 1.761.849 | `07cc67ade9cc68532c63e25cabf689ed1d0b397b1dd5ec1c05704e209c40cb27` |
+| [Windows 1.1.3 x64](https://github.com/lekkmphi/KeyLens/releases/download/windows-v1.1.3/KeyLens-1.1.3-Windows-x64-Setup.exe) | 66.152.876 | `4390d9bac37f4302f4d1d36b4f60d05f307a67270798c4221d7c57bcd674b032` |
+| [macOS 1.1.2 Universal](https://github.com/lekkmphi/KeyLens/releases/download/v1.1.2/KeyLens-1.1.2-macOS-universal.pkg) | 1.794.216 | `746b6f5dfac3f8560bfad8c45b431774a9f172b979a5caa3eb9ced80d571ddb5` |
+
+Đã đối chiếu từng tệp trong hai gói mã nguồn ZIP công khai với bản Git dùng để đóng gói. Cả 50 tệp của [macOS](https://github.com/lekkmphi/KeyLens/commit/9fb4c523934a0f52a0120518938fc9843115c43a) và 73 tệp của [Windows](https://github.com/lekkmphi/KeyLens/commit/ca28b760c37ce9c7048dfe075b44817e467ac2b5) đều khớp.
 
 Xem [cách kiểm tra trên từng hệ điều hành](../README.md#cài-đặt-và-nâng-cấp) và [lịch sử thay đổi](../CHANGELOG.md).
 
-## Windows 1.1.2
+## Windows 1.1.3
 
 Trình kiểm thử đối chiếu hai tệp trong `KeyLens-Legal` với [LICENSE](../LICENSE) và [NOTICE](../NOTICE). Kiểm tra riêng sự hiện diện của các thông báo .NET trong thư mục cài đặt.
 
-[GitHub Actions lượt 52280320030](https://github.com/lekkmphi/KeyLens/actions/runs/52280320030) đã dựng bản x64 từ [mã phát hành](https://github.com/lekkmphi/KeyLens/tree/windows-v1.1.2/windows), cài vào thư mục tạm, chạy `--self-test` trên bản đã cài và gỡ thành công.
+[GitHub Actions lượt 52546543295](https://github.com/lekkmphi/KeyLens/actions/runs/52546543295) đã dựng bản x64 từ [mã phát hành](https://github.com/lekkmphi/KeyLens/tree/windows-v1.1.3/windows), cài vào thư mục tạm, chạy `--self-test` trên bản đã cài và gỡ thành công.
 
-- [Checks.cs](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.2/windows/KeyLens/Checks.cs) tạo menu Win32 nhiều cấp, thử phím nằm trong nhãn lệnh, kiểm tra dữ liệu mặc định khi thiếu menu, đọc HTML mẫu và giữ trường JSON bổ sung.
+- [Checks.cs](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.3/windows/KeyLens/Checks.cs) tạo menu Win32 nhiều cấp, thử phím nằm trong nhãn lệnh, kiểm tra dữ liệu mặc định khi thiếu menu, đọc HTML mẫu và giữ trường JSON bổ sung.
 - Kiểm tra tìm kiếm không dấu, tổ hợp phím chứa dấu cộng, nhóm thu gọn, ghim và đóng bảng, mô phỏng nhả Ctrl và Alt riêng lẻ, lưu lựa chọn, xóa nội dung tìm kiếm khi đóng, lưu cài đặt và tải lại.
-- Đã xem ảnh giao diện kết xuất từ cửa sổ thử. Chưa thử trực tiếp trên Photoshop, chưa xác nhận tương tác khay hệ thống hoặc nhiều màn hình trên mọi cấu hình Windows.
+- Đã kiểm tra mở thẳng trang About Us, chuyển từ Phím tắt của tôi sang Giới thiệu rồi trở về Cài đặt chung. Đã xem ảnh tiếng Việt nền sáng và tiếng Anh nền tối. Chưa thử trực tiếp trên Photoshop, chưa xác nhận tương tác khay hệ thống hoặc nhiều màn hình trên mọi cấu hình Windows.
 
-Để dựng lại, dùng bản sao mới của nhánh `feature/windows-port` trên Windows với .NET 10 SDK, PowerShell và Inno Setup 6. Chạy `./windows/build.ps1` từ thư mục gốc. Bộ cài và tệp kiểm tra nằm trong `artifacts/installer`. Xem [quy trình tự động](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.2/.github/workflows/windows.yml).
+Để dựng lại, dùng bản sao mới của nhánh `feature/windows-port` trên Windows với .NET 10 SDK, PowerShell và Inno Setup 6. Chạy `./windows/build.ps1` từ thư mục gốc. Bộ cài và tệp kiểm tra nằm trong `artifacts/installer`. Xem [quy trình tự động](https://github.com/lekkmphi/KeyLens/blob/windows-v1.1.3/.github/workflows/windows.yml).
 
-## macOS 1.1.1
+## macOS 1.1.2
 
 Sau khi giải nén PKG, tập lệnh đối chiếu từng byte của `Contents/Resources/LICENSE.txt` và `NOTICE.txt` với mã nguồn trước khi tạo tệp SHA-256.
 
-Đạt 26/26 bài kiểm thử trên Apple Silicon. Hai bài bổ sung kiểm tra mặc định Esc, lưu tùy chọn, tự ghim, hủy đăng ký và trường hợp Esc đang bận bằng đối tượng mô phỏng. Tập lệnh [package_macos.sh](../Scripts/package_macos.sh) đã dựng cho Intel và Apple Silicon, kiểm tra chữ ký ad hoc của ứng dụng và đối chiếu tệp thực thi trong gói sau khi giải nén. Chưa chạy trực tiếp trên máy Intel hay macOS 13. Gói chưa được Apple công chứng.
+Đạt 27/27 bài kiểm thử trên Apple Silicon. Bài mới kiểm tra tên tác giả, địa chỉ GitHub, tên mục Giới thiệu và bố cục hai ngôn ngữ ở nền sáng và tối. Tập lệnh [package_macos.sh](../Scripts/package_macos.sh) đã dựng cho Intel và Apple Silicon, kiểm tra chữ ký ad hoc của ứng dụng và đối chiếu tệp thực thi trong gói sau khi giải nén. Chưa chạy trực tiếp trên máy Intel hay macOS 13. Gói chưa được Apple công chứng.
 
-Chạy `./Scripts/package_macos.sh` trên Mac để tạo tệp PKG và mã SHA-256 trong `dist/`. Xem [mã nguồn macOS 1.1.1](https://github.com/lekkmphi/KeyLens/tree/v1.1.1).
+Chạy `./Scripts/package_macos.sh` trên Mac để tạo tệp PKG và mã SHA-256 trong `dist/`. Xem [mã nguồn macOS 1.1.2](https://github.com/lekkmphi/KeyLens/tree/v1.1.2).
+
+### Kiểm tra thủ công trang Giới thiệu trên hai nền tảng
+
+1. Ngắt mạng. Mở **Giới thiệu** từ biểu tượng KeyLens và từ **Cài đặt**. Kiểm tra tên **Lekimphi**, phiên bản đã cài và toàn văn giấy phép qua nút **GPL-3.0-only**.
+2. Đổi sang tiếng Anh và mở lại **About Us**. Kiểm tra đường dẫn hiển thị vẫn là `github.com/lekkmphi/KeyLens`.
+3. Khi có mạng, nhấp liên kết và kiểm tra trình duyệt mặc định mở đúng kho KeyLens. Bộ kiểm thử tự động chỉ kiểm tra địa chỉ, không mở trình duyệt.
 
 ### Kiểm tra thủ công hai cách đóng
 
@@ -91,6 +99,7 @@ Tập lệnh dựng ghi vào `KeyLens.app` trong thư mục hiện tại của d
 
 | Tệp | Nội dung |
 | --- | --- |
+| [AboutTests.swift](../Tests/KeyLensTests/AboutTests.swift) | Tác giả, liên kết GitHub, nhãn hai ngôn ngữ và kích thước trang Giới thiệu. Khi chạy với `KEYLENS_PREVIEW=1`, xem bốn ảnh `.build/about-*.png` |
 | [ActivationTests.swift](../Tests/KeyLensTests/ActivationTests.swift) | Nhấn hai lần, giữ lần hai, hết thời gian, hủy thao tác và ba độ trễ |
 | [LibraryTests.swift](../Tests/KeyLensTests/LibraryTests.swift) | Tách dữ liệu theo ứng dụng, ẩn, hiện lại, đánh dấu, nhập và lưu JSON, xuất Markdown |
 | [MenuTranslationTests.swift](../Tests/KeyLensTests/MenuTranslationTests.swift) | Tên lệnh tiếng Việt, đường dẫn menu con, giữ nguyên lệnh tự đặt, di chuyển dữ liệu bản cũ |
