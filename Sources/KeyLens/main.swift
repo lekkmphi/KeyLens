@@ -7,7 +7,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let language = LocalizationManager()
     private let library = ShortcutLibrary()
     private lazy var overlay = OverlayController(preferences, language, library)
-    private lazy var settings = SettingsWindow(preferences, language, library)
+    private lazy var settings = SettingsWindow(preferences, language, library) { [weak self] in
+        self?.showLicense()
+    }
     private var status: NSStatusItem?
     private var permissionCheck: Timer?
     private var menuTarget: AppTarget?
@@ -54,7 +56,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                          !IsSecureEventInputEnabled()
         menu.addItem(.separator())
         menu.addItem(withTitle: language.settings + "…", action: #selector(openSettings), keyEquivalent: ",").target = self
-        menu.addItem(withTitle: language("License", "Giấy phép") + "…",
+        menu.addItem(withTitle: language.about + "…", action: #selector(showAbout), keyEquivalent: "").target = self
+        menu.addItem(withTitle: language.license + "…",
                      action: #selector(showLicense), keyEquivalent: "").target = self
         menu.addItem(withTitle: language("Quit KeyLens", "Thoát KeyLens"),
                      action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
@@ -68,6 +71,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openSettings() {
         overlay.activation.dismiss()
         settings.show()
+    }
+
+    @objc private func showAbout() {
+        overlay.activation.dismiss()
+        settings.show(.about)
     }
 
     @objc private func showLicense() {
