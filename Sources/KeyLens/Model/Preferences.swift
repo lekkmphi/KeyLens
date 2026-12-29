@@ -21,6 +21,8 @@ final class LocalizationManager: ObservableObject {
 
     var mine: String { self("My Shortcuts", "Phím tắt của tôi") }
     var settings: String { self("Settings", "Cài đặt") }
+    var about: String { self("About Us", "Giới thiệu") }
+    var license: String { self("License", "Giấy phép") }
     var bookmarks: String { self("Bookmarked", "Đã đánh dấu") }
     var ignored: String { self("Ignored Apps", "Ứng dụng bỏ qua") }
     var close: String { self("Close", "Đóng") }
