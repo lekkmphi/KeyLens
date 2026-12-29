@@ -2,6 +2,13 @@
 
 Mỗi nền tảng có số phiên bản riêng. Chọn bộ cài theo hệ điều hành. Xem [hướng dẫn nâng cấp và kiểm tra SHA-256](README.md#cài-đặt-và-nâng-cấp) trước khi mở tệp.
 
+## Windows 1.1.3 và macOS 1.1.2 · 29/12/2026
+
+[Bản Windows x64](https://github.com/lekkmphi/KeyLens/releases/tag/windows-v1.1.3) · [Bản macOS Universal](https://github.com/lekkmphi/KeyLens/releases/tag/v1.1.2)
+
+- Thêm **Giới thiệu / About Us** trong Cài đặt, menu KeyLens trên Mac và menu chuột phải ở khay hệ thống Windows.
+- Xem tên tác giả **Lekimphi**, số phiên bản và giấy phép GPL-3.0-only ngay trên máy. Nhấp [github.com/lekkmphi/KeyLens](https://github.com/lekkmphi/KeyLens) để mở kho mã bằng trình duyệt mặc định.
+
 ## Windows 1.1.2 và macOS 1.1.1 · 28/12/2026
 
 KeyLens được công bố theo [GNU GPL phiên bản 3](LICENSE) (`GPL-3.0-only`), **© 2026 Lekimphi**. Mỗi bộ cài có toàn văn giấy phép và [thông báo bản quyền](NOTICE). Mã nguồn theo đúng thẻ phát hành gồm các tập lệnh dựng và đóng gói.
